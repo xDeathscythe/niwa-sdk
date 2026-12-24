@@ -109,7 +109,10 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "react": ">=18",
+    "zod": "^4.6.7"
   },
   "dependencies": {
     "@babel/parser": "7.29.21",
