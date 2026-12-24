@@ -1,0 +1,22 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Niwa SDK (niwa-ai)",
+  "description": "Add AI chat, a product catalog, checkout and appointment booking to a website with the npm package niwa-ai.",
+  "folders": [
+    "docs",
+    "sdk"
+  ],
+  "excludeFolders": [
+    "sdk/kit",
+    "sdk/test",
+    "sdk/src"
+  ],
+  "rules": [
+    "Install with npm install niwa-ai. The package has no scope.",
+    "Run the installer as node node_modules/niwa-ai/cli.js. Never use a bare npx niwa, which can fetch an unrelated package.",
+    "Preview the installation first and show the edits to the owner. Add --write only after approval.",
+    "Use the public store ID only. Never put an owner token or server key in client code.",
+    "Prices are integers in minor currency units. Use priceLabel to print them.",
+    "Do not place real orders or bookings as a test."
+  ]
+}
