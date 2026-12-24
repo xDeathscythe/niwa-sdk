@@ -1,0 +1,44 @@
+{% from "media.html" import Media %}
+
+{# Every kind of link from the Studio. Without a published target nothing is shown. #}
+{% macro SiteLink(value, class) %}
+{% set href = link_href(value) %}
+{% if href %}<a href="{{ href }}" class="{{ class }}"{% if value.newTab %} target="_blank" rel="noopener"{% endif %}>{{ value.label }}</a>{% endif %}
+{% endmacro %}
+
+{% macro Buttons(links) %}
+{% if links %}
+<p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+  {% for link in links %}
+  {{ SiteLink(link, "button" if loop.first else "text-link") }}
+  {% endfor %}
+</p>
+{% endif %}
+{% endmacro %}
+
+{# The server escapes the text and makes paragraphs, lists and links. Media stays a component. #}
+{% macro RichText(value, class="") %}
+{% if value %}
+<div class="prose {{ class }}">
+  {% for part in rich_text_parts(value) %}
+  {% if part.media %}
+  {{ Media(part.media, sizes="(min-width: 48rem) 42rem, 100vw", class="my-8 w-full rounded") }}
+  {% else %}
+  {{ part.html|safe }}
+  {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{# The heading of a section, with a line under it. #}
+{% macro Heading(title, text="") %}
+{% if title %}
+<div class="mb-10 max-w-2xl">
+  <h2 class="title-2">{{ title }}</h2>
+  {% if text %}
+  <p class="lead mt-4">{{ text }}</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

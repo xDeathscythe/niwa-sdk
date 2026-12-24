@@ -1,0 +1,34 @@
+{
+  "platform": "laravel",
+  "title": "Laravel",
+  "layers": ["content", "browser", "native"],
+  "paths": {
+    "sections": "resources/views/sections",
+    "components": "resources/views",
+    "page": "resources/views/page.blade.php",
+    "form": "resources/views/contact-form.blade.php",
+    "shell": "resources/views/shell.blade.php",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "app/Site",
+    "load": "app/Site/Content.php",
+    "route": "app/Site/Destination.php",
+    "seo": "app/Site/Seo.php",
+    "markdown": "app/Site/Markdown.php",
+    "contact": "app/Http/Controllers/ContactController.php",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "resources/views/article.blade.php",
+      "resources/views/blog-index.blade.php",
+      "resources/views/components/article-list.blade.php",
+      "resources/views/sections/latestArticles.blade.php",
+      "app/Site/Feed.php"
+    ],
+    "niwa": ["resources/views/sections/offers.blade.php", "app/Site/Niwa.php", "tests/Unit/NiwaTest.php"]
+  },
+  "dev": {
+    "server": ["php", "artisan", "site:start"]
+  }
+}

@@ -1,0 +1,34 @@
+<footer class="border-line mt-24 border-t">
+  <div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_auto]">
+    <div class="text-soft space-y-3">
+      <p class="font-display text-ink text-xl">{{.Site.Name}}</p>
+      {{- with address .Site .Language}}
+      <address class="not-italic">{{.}}</address>
+      {{- end}}
+      {{- with .Site.Email}}
+      <p><a href="{{email .}}" class="text-link">{{.}}</a></p>
+      {{- end}}
+      {{- with .Site.Phone}}
+      <p><a href="{{phone .}}" class="text-link">{{.}}</a></p>
+      {{- end}}
+      {{- with .Site.FooterText}}
+      <p>{{.}}</p>
+      {{- end}}
+    </div>
+    <ul class="space-y-2">
+      {{- range .Site.FooterLinks}}
+      <li>{{template "site-link" siteLink . "nav-link"}}</li>
+      {{- end}}
+    </ul>
+    {{- /* This page in the other languages, or their homepage when there is no translation. */}}
+    {{- if gt (len .Languages) 1}}
+    <nav aria-label="{{.T.language}}">
+      <ul class="flex flex-wrap gap-5">
+        {{- range .Languages}}
+        <li><a href="{{href .Path}}" lang="{{.ID}}" hreflang="{{.ID}}"{{if eq .ID $.Language}} aria-current="true"{{end}} class="nav-link">{{.Title}}</a></li>
+        {{- end}}
+      </ul>
+    </nav>
+    {{- end}}
+  </div>
+</footer>

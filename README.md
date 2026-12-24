@@ -3,8 +3,8 @@
 Add a sales assistant, a product catalog, checkout and booking to a website. The widget runs on your site. Your products, orders and settings live in your Niwa workspace at [hub.niwachat.com](https://hub.niwachat.com/sdk).
 
 ```sh
-npm install @niwachat/sdk
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto
+npm install niwa-ai
+node node_modules/niwa-ai/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto
 ```
 
 The command shows the change it would make. Add `--write` to apply it, `--check` to verify it and `--remove --write` to undo it. It supports Next.js, Vite, TanStack Start, SvelteKit, Create React App and plain HTML. Your public store ID is in the workspace under **Install & billing**.
@@ -17,6 +17,7 @@ For a site without a build step, put one script before `</body>`:
 <script defer src="https://hub.niwachat.com/embed.js" data-store="STORE_ID"></script>
 ```
 
+- [Start a new website](docs/site-kit.md)
 - [Package reference](sdk/README.md)
 - [Installation guide](docs/installation.md)
 - [Instructions for coding agents](sdk/AGENTS.md)

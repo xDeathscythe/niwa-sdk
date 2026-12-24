@@ -1,0 +1,7 @@
+# For Apache. PHP answers everything except programs, styles and fonts, so SITE_PASSWORD covers the rest.
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule \.(js|css|woff2)$ - [L]
+RewriteRule ^ index.php [L]

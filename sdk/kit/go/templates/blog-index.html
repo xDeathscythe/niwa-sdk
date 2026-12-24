@@ -1,0 +1,7 @@
+<div class="wrap py-16 md:py-24">
+  <h1 class="title-1">{{.Page.Title}}</h1>
+  {{- with .Page.Text}}
+  <p class="lead mt-5 max-w-2xl">{{.}}</p>
+  {{- end}}
+  <div class="mt-14">{{template "article-list.html" articleList . .Page.Articles}}</div>
+</div>

@@ -5,15 +5,17 @@ import {planInstallation} from './install-plan.js'
 import {commit} from './install-files.js'
 
 async function run(){
+  if(process.argv[2]==='create')return (await import('./create.js')).run(process.argv.slice(3))
   const {values:flags,tokens}=parseArgs({tokens:true,options:{
     store:{type:'string'},base:{type:'string',default:'http://127.0.0.1:4317'},
-    'verify-domain':{type:'string'},discovery:{type:'string'},site:{type:'string'},app:{type:'string'},
+    discovery:{type:'string'},site:{type:'string'},app:{type:'string'},
     snapshot:{type:'string'},'preview-dist':{type:'string'},page:{type:'string',multiple:true},'approve-snapshot':{type:'string'},
     service:{type:'string'},check:{type:'boolean'},'install-mcp':{type:'boolean'},'allow-write':{type:'boolean'},
     mcp:{type:'string'},html:{type:'string'},write:{type:'boolean'},remove:{type:'boolean'},help:{type:'boolean'}
   }})
   if(flags.help || !flags.store){
-    console.log('niwa --store ID [--base ORIGIN] [--app auto|next|tanstack|vite|html|sveltekit|cra | --html FILE] [--service ID] [--mcp cursor|codex|claude|copilot|json] [--verify-domain PUBLIC_DIR | --discovery PUBLIC_DIR] [--site STOREFRONT_ORIGIN] [--check | --remove] [--write]')
+    console.log((await import('./create.js')).usage)
+    console.log('niwa --store ID [--base ORIGIN] [--app auto|next|tanstack|vite|html|sveltekit|cra | --html FILE] [--service ID] [--mcp cursor|codex|claude|copilot|json] [--discovery PUBLIC_DIR] [--site STOREFRONT_ORIGIN] [--check | --remove] [--write]')
     console.log('niwa --install-mcp --store ID --base ORIGIN --app auto [--service ID] [--mcp CLIENT] [--allow-write]')
     console.log('niwa --store ID --site HTTPS_ORIGIN --snapshot PUBLIC_DIR (--preview-dist BUILD_DIR [--page /path ...] | --remove) [--check | --write --approve-snapshot REVIEW_ID]')
     if(!flags.help)process.exitCode=1
@@ -27,7 +29,7 @@ async function run(){
   }
   if(flags['install-mcp']){
     if(flags.write || flags.remove || flags.check || flags.html!==undefined || flags.site!==undefined ||
-      flags.discovery!==undefined || flags['verify-domain']!==undefined)
+      flags.discovery!==undefined)
       throw Error('Choose a standard --app and optional --mcp for the installation server')
     const {serve}=await import('./install-server.js').catch(error=>{
       if(error.code==='ERR_MODULE_NOT_FOUND')throw Error('Install @modelcontextprotocol/sdk@1 and zod@4 to start the local installation server')
@@ -45,7 +47,7 @@ async function run(){
     console.log(mount)
     console.log(JSON.stringify({mcpServers:{'niwa-marketplace':mcpEntry(flags.mcp,origin)}},null,2))
   }
-  if(flags.check && !edits.length)throw Error('Specify what to check with --app, --html, --mcp, --verify-domain or --discovery')
+  if(flags.check && !edits.length)throw Error('Specify what to check with --app, --html, --mcp or --discovery')
   if(flags.check && edits.some(e=>e.original!==e.next))throw Error('Installation missing. Preview the changes without --check.')
   commit(edits,flags.write)
 }

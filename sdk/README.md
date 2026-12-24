@@ -1,15 +1,15 @@
-# @niwachat/sdk
+# niwa-ai
 
 Add the Niwa sales assistant, catalog, checkout and booking to an existing site, or call the public storefront API from your own interface. The package contains no merchant credentials. Orders, settings and billing live in the merchant's Niwa workspace.
 
 ## Install
 
-The package is not on npm yet. Download the archive and the matching **Verify and install SDK** command from **MCP** or **Install & billing** in the workspace. The command compares the file's SHA-256 with the digest of that release and stops on a difference. After the npm release `npm install @niwachat/sdk` replaces the archive.
+Download the archive and the matching **Verify and install SDK** command from **MCP** or **Install & billing** in the workspace. The command compares the file's SHA-256 with the digest of that release and stops on a difference.
 
 Then run the installer from the project root with Node 24:
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto
+node node_modules/niwa-ai/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto
 ```
 
 It prints the store, the detected framework and the proposed edits. Repeat it with `--write` to apply, `--check` to verify and `--remove --write` to undo.
@@ -25,18 +25,27 @@ Always use that path. The package installs a command called `niwa`, and `npx niw
 | `--html FILE` | One HTML file inside the project. |
 | `--service ID` | The same chat for a site that mainly takes appointments. Booking buttons open the calendar of this service. |
 | `--mcp cursor`, `codex`, `claude`, `copilot`, `json` | Adds the public shopping server to that client's project configuration. |
-| `--verify-domain DIR --site ORIGIN` | Places the owner's domain verification file. |
 | `--discovery DIR --site ORIGIN` | Places a pointer to the public merchant profile. |
 | `--install-mcp` | Runs a local MCP server that previews the installation. Needs `@modelcontextprotocol/sdk@1` and `zod@4`. `--allow-write` also lets it apply a reviewed preview. |
 
-The installer reads source without running it, refuses paths outside the project and keeps a customized Niwa installation as it is. See the [installation guide](https://hub.niwachat.com/sdk/install.md) for site builders, domain verification and removal.
+The installer reads source without running it, refuses paths outside the project and keeps a customized Niwa installation as it is. See the [installation guide](https://hub.niwachat.com/sdk/install.md) for site builders, the marketplace listing and removal.
+
+## Start a new website
+
+`create` writes a complete site with content in Sanity, languages, search data, redirects, a contact form, Markdown for agents, coding rules and skills. Niwa is part of it.
+
+```sh
+node node_modules/niwa-ai/cli.js create ../my-site --framework next --store STORE_ID
+```
+
+`create --help` lists the frameworks. `--store` can be left out. `cd ../my-site`, `npm install` and `npm run dev` show it with example content. `npm run setup` connects a Sanity project.
 
 ## Add it by hand
 
 React 18 or later, once at the root of the app:
 
 ```tsx
-import { Niwa } from '@niwachat/sdk/react'
+import { Niwa } from 'niwa-ai/react'
 
 <Niwa base="https://hub.niwachat.com" store="STORE_ID" />
 ```
@@ -47,10 +56,10 @@ Any page, once before `</body>`:
 <script defer src="https://hub.niwachat.com/embed.js" data-store="STORE_ID"></script>
 ```
 
-On a site that mainly takes appointments, name the service: `NiwaAppointments` from `@niwachat/sdk/native-react` with `workspaceBase`, `store` and `serviceId`, or the `native-embed.js` module with `data-service`. It is the same chat.
+On a site that mainly takes appointments, name the service: `NiwaAppointments` from `niwa-ai/native-react` with `workspaceBase`, `store` and `serviceId`, or the `native-embed.js` module with `data-service`. It is the same chat.
 
 ```js
-import { createNiwa, mountNiwa, offerName, priceLabel } from '@niwachat/sdk'
+import { createNiwa, mountNiwa, offerName, priceLabel } from 'niwa-ai'
 
 const options = {base:'https://hub.niwachat.com', store:'STORE_ID'}
 const api = createNiwa(options)
@@ -80,13 +89,13 @@ In React, inline `cart`, `onBook`, `labels` and `measurement` are safe: the chat
 
 | Import | Use |
 | --- | --- |
-| `@niwachat/sdk` | `createNiwa`, `mountNiwa`, `offerName`, `priceLabel`, `groupOffers` |
-| `@niwachat/sdk/react` | `Niwa` and `NiwaDashboard` |
-| `@niwachat/sdk/native-react`, `/native-visitor` | The chat for one service |
-| `@niwachat/sdk/content`, `/site-content` | Published articles, and texts, links and images the owner edits from chat |
-| `@niwachat/sdk/server` | Catalog and chat with a server key |
-| `@niwachat/sdk/owner-link` | Sign-in link for the owner, created by your backend |
-| `@niwachat/sdk/agency`, `/appointments` | Site-owned topics and scheduling handlers |
+| `niwa-ai` | `createNiwa`, `mountNiwa`, `offerName`, `priceLabel`, `groupOffers` |
+| `niwa-ai/react` | `Niwa` and `NiwaDashboard` |
+| `niwa-ai/native-react`, `/native-visitor` | The chat for one service |
+| `niwa-ai/content`, `/site-content` | Published articles, and texts, links and images the owner edits from chat |
+| `niwa-ai/server` | Catalog and chat with a server key |
+| `niwa-ai/owner-link` | Sign-in link for the owner, created by your backend |
+| `niwa-ai/agency`, `/appointments` | Site-owned topics and scheduling handlers |
 
 Call `ownerLink({base,store,token})` only in an authenticated backend route that has checked that the account owns the store. Read the grant from a secret manager, answer with a 303 redirect and keep the address out of logs and caches.
 
@@ -224,12 +233,12 @@ Welcome, idle, product, cart and exit prompts follow the merchant's settings and
 ## Workspace inside your admin
 
 ```tsx
-import { NiwaDashboard } from '@niwachat/sdk/react'
+import { NiwaDashboard } from 'niwa-ai/react'
 
 <NiwaDashboard base="https://hub.niwachat.com" store="STORE_ID" />
 ```
 
-Use it on a private admin route of the registered site. The operator of the Hub enables embedding, and the site needs a current domain verification. The owner approves each session with a passkey in a separate Niwa window. It lasts 20 minutes. Choose a screen with `page` and `tab`, for example `page="settings" tab="1~gcal"` or `page="commerce" tab="catalog"`. Billing, credentials and new connections open in Niwa.
+Use it on a private admin route of the registered site. The operator of the Hub enables embedding. The owner signs in and approves each session in a separate Niwa window. It lasts 20 minutes. Choose a screen with `page` and `tab`, for example `page="settings" tab="1~gcal"` or `page="commerce" tab="catalog"`. Billing, credentials and new connections open in Niwa.
 
 If a consent banner covers the launcher, put `data-niwa-check-pending` on it while it is open. The owner's installation check then waits up to 90 seconds.
 

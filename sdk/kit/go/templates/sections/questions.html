@@ -1,0 +1,11 @@
+<div class="wrap grid gap-10 md:grid-cols-[1fr_1.6fr]">
+  <h2 class="title-2">{{.Section.Heading}}</h2>
+  <div class="border-line border-t">
+    {{- range .Section.Items}}
+    <details class="question border-line border-b">
+      <summary><h3 class="title-3">{{.Question}}</h3></summary>
+      {{- template "rich-text" richText .Body "pb-6"}}
+    </details>
+    {{- end}}
+  </div>
+</div>

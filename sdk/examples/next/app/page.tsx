@@ -1,5 +1,5 @@
-import {createNiwa,priceLabel,groupOffers,offerName} from '@niwachat/sdk'
-import {Niwa} from '@niwachat/sdk/react'
+import {createNiwa,priceLabel,groupOffers,offerName} from 'niwa-ai'
+import {Niwa} from 'niwa-ai/react'
 
 export const dynamic = 'force-dynamic'
 

@@ -1,0 +1,8 @@
+<div class="wrap">
+  {{- template "heading" .Section}}
+  <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
+    {{- range .Section.Items}}
+    <li>{{template "picture" picture .Picture 1 1 "(min-width: 48rem) 33vw, 50vw" "w-full rounded"}}</li>
+    {{- end}}
+  </ul>
+</div>

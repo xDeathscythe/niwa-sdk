@@ -1,0 +1,16 @@
+{
+  "name": "site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run export && npm run assets && npm run studio && go build -trimpath -o build/ .",
+    "format": "biome check --write && go fmt ./...",
+    "start": "go run -trimpath .",
+    "types": "npm run export && gofmt -d main.go files.go files_dev.go internal && go vet ./... && go tool staticcheck ./... && go test ./..."
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

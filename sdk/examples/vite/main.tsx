@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import {mountNiwa,priceLabel,groupOffers,type Catalog} from '@niwachat/sdk'
+import {mountNiwa,priceLabel,groupOffers,type Catalog} from 'niwa-ai'
 
 function Shop() {
   const widget = useRef<ReturnType<typeof mountNiwa> | null>(null)

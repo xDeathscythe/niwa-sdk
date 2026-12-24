@@ -1,6 +1,6 @@
 {
   "name": "niwa-setup",
-  "version": "0.1.85",
+  "version": "0.1.88",
   "description": "Inspect, install and verify the Niwa assistant in a storefront project.",
   "author": {
     "name": "Niwa AI"

@@ -1,0 +1,33 @@
+{
+  "platform": "tanstack",
+  "title": "TanStack Start",
+  "layers": [
+    "content",
+    "browser",
+    "site",
+    "fetch",
+    "react"
+  ],
+  "paths": {
+    "sections": "src/components/sections/index.tsx",
+    "components": "src/components",
+    "page": "src/components/page.tsx",
+    "form": "src/components/contact-form.tsx",
+    "shell": "src/components/shell.tsx",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "src/server",
+    "load": "src/server/load.ts",
+    "route": "src/server/route.ts",
+    "seo": "src/server/seo.ts",
+    "markdown": "src/server/markdown.ts",
+    "contact": "src/server/contact.ts",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "src/components/article.tsx",
+      "src/routes/{-$language}/feed[.]xml.ts"
+    ]
+  }
+}

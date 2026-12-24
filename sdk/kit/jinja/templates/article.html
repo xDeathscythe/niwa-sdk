@@ -1,0 +1,36 @@
+{% from "media.html" import Picture %}
+{% from "text.html" import RichText %}
+<article class="wrap py-14 md:py-20">
+  {% if page.index %}
+  <p class="mb-8"><a href="{{ page.index.path }}" class="text-link">{{ page.index.title }}</a></p>
+  {% endif %}
+  <header class="max-w-3xl">
+    <h1 class="title-1">{{ page.title }}</h1>
+    <p class="lead mt-6">{{ page.excerpt }}</p>
+    <p class="text-soft mt-6">
+      {% if page.author %}
+      {{ t.by }} {{ page.author.name }},
+      {% endif %}
+      {% if page.publishedAt %}
+      <time datetime="{{ page.publishedAt }}">{{ format_date(page.publishedAt, language) }}</time>
+      {% endif %}
+    </p>
+  </header>
+  {{ Picture(page.cover, 2, first=true, class="my-12 w-full rounded", transition="cover-" ~ page._id|replace(".", "")) }}
+  {{ RichText(page.body) }}
+  {% if page.author.bio %}
+  <footer class="border-line mt-16 flex max-w-2xl items-start gap-5 border-t pt-8">
+    {{ Picture(page.author.image, 1, "4rem", class="size-16 rounded-full") }}
+    <div>
+      <p>
+        {% if page.author.url %}
+        <a href="{{ page.author.url }}" class="text-link">{{ page.author.name }}</a>
+        {% else %}
+        {{ page.author.name }}
+        {% endif %}
+      </p>
+      <p class="text-soft mt-1">{{ page.author.bio }}</p>
+    </div>
+  </footer>
+  {% endif %}
+</article>

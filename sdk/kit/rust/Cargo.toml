@@ -1,0 +1,39 @@
+[package]
+name = "site"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+axum = { version = "=0.8.9", features = ["multipart"] }
+base64 = "=0.23.1"
+dotenvy = "=0.15.7"
+hmac = "=0.13.0"
+# Dates, country names and prices in every language, from the same data as browsers.
+icu = { version = "=2.4.0", features = ["unstable"] }
+jiff = "=1.1.1"
+minijinja = { version = "=3.1.0", features = ["serde"] }
+percent-encoding = "=2.3.2"
+reqwest = { version = "=0.13.5", default-features = false, features = ["form", "http2", "json", "query", "rustls-no-provider", "system-proxy"] }
+# The default of reqwest, aws-lc, compiles for minutes. This one takes seconds.
+rustls = { version = "=0.23.49", default-features = false, features = ["ring"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+sha2 = "=0.11.3"
+subtle = "=2.6.1"
+thiserror = "=2.0.24"
+tokio = { version = "=1.55.0", features = ["macros", "net", "rt-multi-thread", "sync"] }
+tower = { version = "=0.5.3", features = ["util"] }
+tower-http = { version = "=0.7.1", features = ["compression-gzip", "fs"] }
+url = "=2.5.9"
+uuid = { version = "=1.30.0", features = ["v4"] }
+
+[profile.dev]
+# Smaller files and a faster start after each change.
+debug = "line-tables-only"
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"

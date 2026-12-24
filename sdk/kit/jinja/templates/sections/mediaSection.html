@@ -1,0 +1,7 @@
+{% from "media.html" import Media %}
+<figure class="{{ "" if section.width == "full" else "wrap" }}">
+  {{ Media(section.media, class="w-full") }}
+  {% if section.caption %}
+  <figcaption class="text-soft mt-3 text-sm {{ "wrap" if section.width == "full" else "" }}">{{ section.caption }}</figcaption>
+  {% endif %}
+</figure>

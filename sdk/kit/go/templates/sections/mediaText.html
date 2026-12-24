@@ -1,0 +1,10 @@
+{{with .Section}}
+<div class="wrap grid items-center gap-12 md:grid-cols-2">
+  <div class="{{if eq .Side "left"}}md:order-last{{end}}">
+    <h2 class="title-2">{{.Heading}}</h2>
+    {{- template "rich-text" richText .Body "mt-5"}}
+    {{- template "buttons" .Links}}
+  </div>
+  {{template "media" media .Media 4 3 "(min-width: 48rem) 50vw, 100vw" "w-full rounded"}}
+</div>
+{{end}}

@@ -1,0 +1,39 @@
+{
+  "platform": "nuxt",
+  "title": "Nuxt",
+  "layers": [
+    "content",
+    "browser",
+    "site"
+  ],
+  "paths": {
+    "sections": "src/components/Sections.vue",
+    "components": "src/components",
+    "page": "src/components/PageView.vue",
+    "form": "src/components/ContactForm.vue",
+    "shell": "src/components/Shell.vue",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "src/server",
+    "load": "src/server/load.ts",
+    "route": "src/server/route.ts",
+    "seo": "src/server/seo.ts",
+    "markdown": "src/server/markdown.ts",
+    "contact": "src/server/contact.ts",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "src/components/Article.vue",
+      "src/components/ArticleList.vue",
+      "src/components/BlogIndex.vue",
+      "src/components/coverName.ts",
+      "src/components/sections/LatestArticles.vue",
+      "src/server/routes/feed.xml.ts",
+      "src/server/routes/[language]/feed.xml.ts"
+    ],
+    "niwa": [
+      "src/components/sections/Offers.vue"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{% from "text.html" import Heading %}
+<div class="wrap">
+  {{ Heading(section.heading, section.text) }}
+  {% if offers %}
+  <ul class="grid gap-8 md:grid-cols-3">
+    {% for offer in offers[:section.count] %}
+    <li>
+      <a href="{{ offer.url }}" class="group block">
+        {% if offer.image %}
+        <img src="{{ offer.image }}" alt="{{ offer.alt }}" loading="lazy" class="mb-4 aspect-4/3 w-full rounded object-cover">
+        {% endif %}
+        <h3 class="title-3 group-hover:underline">{{ offer.title }}</h3>
+        <p class="text-soft mt-1">{{ offer.price }}</p>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="text-soft">{{ t.offersUnavailable }}</p>
+  {% endif %}
+</div>

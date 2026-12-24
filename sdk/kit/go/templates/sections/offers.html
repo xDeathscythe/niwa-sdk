@@ -1,0 +1,20 @@
+<div class="wrap">
+  {{- template "heading" .Section}}
+  {{- if .Offers}}
+  <ul class="grid gap-8 md:grid-cols-3">
+    {{- range .Offers}}
+    <li>
+      <a href="{{.URL}}" class="group block">
+        {{- if .Image}}
+        <img src="{{.Image}}" alt="{{.Alt}}" loading="lazy" class="mb-4 aspect-4/3 w-full rounded object-cover">
+        {{- end}}
+        <h3 class="title-3 group-hover:underline">{{.Title}}</h3>
+        <p class="text-soft mt-1">{{.Price}}</p>
+      </a>
+    </li>
+    {{- end}}
+  </ul>
+  {{- else}}
+  <p class="text-soft">{{.T.offersUnavailable}}</p>
+  {{- end}}
+</div>

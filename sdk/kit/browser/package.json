@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@mux/mux-player": "3.14.1",
+    "@rive-app/canvas": "2.61.0",
+    "lottie-web": "5.13.0"
+  }
+}

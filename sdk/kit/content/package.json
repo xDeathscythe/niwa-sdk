@@ -1,0 +1,36 @@
+{
+  "scripts": {
+    "check": "biome check && npm run types && npm test",
+    "format": "biome check --write",
+    "test": "node --test tests/*.test.ts",
+    "setup": "node scripts/setup.mjs",
+    "content": "node scripts/content.mjs",
+    "language": "node scripts/language.mjs",
+    "trim": "node scripts/trim.mjs",
+    "browser": "node scripts/browser.mjs",
+    "prepare": "node scripts/hooks.mjs"
+  },
+  "dependencies": {
+    "@sanity/assist": "7.0.4",
+    "@sanity/client": "8.18.0",
+    "@sanity/types": "7.1.0",
+    "@sanity/ui": "4.4.17",
+    "@sanity/vision": "7.1.0",
+    "groq-js": "2.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "sanity": "7.1.0",
+    "sanity-plugin-mux-input": "6.0.4",
+    "styled-components": "6.7.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@portabletext/types": "4.0.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "agent-browser": "0.45.1",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -21,10 +21,10 @@ function embedScript(src,hasStore,origin){
 
 function importsWidget(node,managed=false){
   if(node.type!=='ImportDeclaration')return false
-  // Installed before 0.1.85 under the former name @niwa/sdk.
-  const path=node.source.value.replace(/^@niwa\/sdk(?=\/|$)/,'@niwachat/sdk')
-  if(['@niwachat/sdk/embed.js','@niwachat/sdk/native-embed.js'].includes(path))return true
-  if(!['@niwachat/sdk','@niwachat/sdk/react','@niwachat/sdk/native-visitor','@niwachat/sdk/native-react'].includes(path))return false
+  // Former names: @niwa/sdk until 0.1.84, @niwachat/sdk until 0.1.87.
+  const path=node.source.value.replace(/^@niwa(?:chat)?\/sdk(?=\/|$)/,'niwa-ai')
+  if(['niwa-ai/embed.js','niwa-ai/native-embed.js'].includes(path))return true
+  if(!['niwa-ai','niwa-ai/react','niwa-ai/native-visitor','niwa-ai/native-react'].includes(path))return false
   return node.specifiers.some(spec=>spec.type!=='ImportSpecifier' ||
     ['mountNiwa','mountNativeVisitor'].includes(spec.imported.name)||
     (['Niwa','NiwaAppointments'].includes(spec.imported.name) && (!managed || spec.local.name!==alias)))
@@ -135,7 +135,7 @@ function reactEdit(file,source,flags,origin){
   const note='/* '+marker+' */'
   const nl=source.includes('\r\n')?'\r\n':'\n'
   const component=flags.service?'NiwaAppointments':'Niwa'
-  const path=flags.service?'@niwachat/sdk/native-react':'@niwachat/sdk/react'
+  const path=flags.service?'niwa-ai/native-react':'niwa-ai/react'
   const header=note+' import { '+component+' as '+alias+' } from "'+path+'";'+nl
   const mount='{'+note+'}'+snippet(origin,flags)
   const markers=ast.comments.filter(c=>c.value.trim()===marker)

@@ -1,0 +1,46 @@
+[project]
+name = "site"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+  "babel==2.19.0",
+  "fastapi==0.168.4",
+  "httpx==0.29.0",
+  "jinja2==3.1.6",
+  "python-dotenv==1.2.4",
+  "python-multipart==0.0.37",
+  "uvicorn==0.58.0",
+]
+
+[dependency-groups]
+dev = ["mypy==2.5.0", "pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "E", "F", "I", "N", "PL", "PTH", "RUF", "S", "SIM", "UP"]
+ignore = [
+  # A feature that `npm run trim` can remove is imported where it is used.
+  "PLC0415",
+  # Text on a site can have every kind of dash and quote.
+  "RUF001",
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "PLR2004"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

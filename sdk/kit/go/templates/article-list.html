@@ -1,0 +1,16 @@
+{{- if .Articles}}
+<ul class="grid gap-x-8 gap-y-12 md:grid-cols-3">
+  {{- range .Articles}}
+  <li>
+    <a href="{{href .Path}}" class="group block">
+      {{template "picture" picture .Cover 3 2 "(min-width: 48rem) 33vw, 100vw" "mb-4 w-full rounded" | moves .ID}}
+      <h3 class="title-3 group-hover:underline">{{.Title}}</h3>
+    </a>
+    <p class="text-soft mt-2">{{.Excerpt}}</p>
+    <p class="text-soft mt-3 text-sm"><time datetime="{{.PublishedAt}}">{{date .PublishedAt $.Language}}</time>{{with .Category}}, {{.}}{{end}}</p>
+  </li>
+  {{- end}}
+</ul>
+{{- else}}
+<p class="text-soft">{{.T.noArticles}}</p>
+{{- end}}

@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@sanity/image-url": "2.2.0",
+    "@sanity/webhook": "4.0.4"
+  }
+}

@@ -32,7 +32,7 @@ All three tools use strict input and output schemas, anonymous `_meta.securitySc
 
 ## Visibility and privacy
 
-The merchant must opt into marketplace discovery and have active access. The product must be published, selected when the merchant uses a restricted list, in stock and refreshed in the past 24 hours. Hosted stores also need a current domain proof and product links on the registered origin. Each request rechecks these conditions. Only native physical products qualify. An imported listing lacks a verified fulfillment type. Services, downloads and subscriptions stay outside this catalog.
+The merchant must opt into marketplace discovery and have active access. The product must be published, selected when the merchant uses a restricted list, in stock and refreshed in the past 24 hours. Hosted stores also need product links on the registered origin. Each request rechecks these conditions. Only native physical products qualify. An imported listing lacks a verified fulfillment type. Services, downloads and subscriptions stay outside this catalog.
 
 The result contains merchant ID and name, product ID, store ID, title with variant labels, unit price and currency. The endpoint excludes descriptions, SKUs, policies, URLs, images, stock counts and customer records. It accepts no reporting or semantic search options. It has no referral, checkout, payment, scheduling or account tools. Requests bypass usage metering, order expiry and attribution. The Hub retains its normal short-lived in-memory rate limits. Review proxy logs separately before public deployment.
 

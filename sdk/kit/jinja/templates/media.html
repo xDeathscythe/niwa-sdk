@@ -1,0 +1,21 @@
+{# `ratio` is width divided by height, and the hotspot stays in the picture. `first` is for the first image of a page. #}
+{% macro Picture(value, ratio=none, sizes="100vw", first=false, class="", transition="") %}
+{% set source = picture_source(value, ratio) %}
+{% if source %}
+<img src="{{ source.src }}"{% if source.srcset %} srcset="{{ source.srcset }}" sizes="{{ sizes }}"{% endif %} width="{{ source.width }}" height="{{ source.height }}" alt="{{ value.alt }}" loading="{{ "eager" if first else "lazy" }}"{% if first %} fetchpriority="high"{% endif %} decoding="async" class="{{ class }}" style="{% if ratio %}aspect-ratio:{{ ratio }};object-fit:cover;{% endif %}{% if value.asset.preview %}background-image:url({{ value.asset.preview }});background-size:cover;{% endif %}{% if transition %}view-transition-name:{{ transition }}{% endif %}">
+{% endif %}
+{% endmacro %}
+
+{# Image, Mux video, Rive or Lottie. The space is reserved before the file arrives. #}
+{% macro Media(value, ratio=none, sizes="100vw", first=false, class="") %}
+{% set still = Picture(value.image, ratio, sizes, first, class) %}
+{% if value.file and value.kind != "image" %}
+<site-media kind="{{ value.kind }}" src="{{ value.file }}"{% if value.loop %} loop="true"{% endif %} label="{{ value.image.alt }}" style="aspect-ratio:{{ value.width or 16 }} / {{ value.height or 9 }}">{{ still }}</site-media>
+{# kit:mux #}
+{% elif value.video.playbackId and value.kind == "mux" %}
+<site-media kind="mux" src="{{ value.video.playbackId }}"{% if value.loop %} loop="true"{% endif %} label="{{ value.image.alt }}" style="aspect-ratio:{{ (value.video.ratio or "16:9")|replace(":", " / ") }}">{{ still }}</site-media>
+{# /kit:mux #}
+{% else %}
+{{ still }}
+{% endif %}
+{% endmacro %}

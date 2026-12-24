@@ -1,0 +1,17 @@
+<div class="wrap">
+  {{- template "heading" .Section}}
+  <ul class="grid gap-x-8 gap-y-12 md:grid-cols-3">
+    {{- range .Section.Items}}
+    <li class="border-ink border-t pt-5">
+      {{template "picture" picture .Image 3 2 "(min-width: 48rem) 33vw, 100vw" "mb-5 w-full rounded"}}
+      <h3 class="title-3">{{.Heading}}</h3>
+      {{- with .Text}}
+      <p class="text-soft mt-2">{{.}}</p>
+      {{- end}}
+      {{- with .Link}}
+      <p class="mt-4">{{template "site-link" siteLink . "text-link"}}</p>
+      {{- end}}
+    </li>
+    {{- end}}
+  </ul>
+</div>

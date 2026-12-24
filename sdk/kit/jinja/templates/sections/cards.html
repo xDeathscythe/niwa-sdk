@@ -1,0 +1,19 @@
+{% from "media.html" import Picture %}
+{% from "text.html" import Heading, SiteLink %}
+<div class="wrap">
+  {{ Heading(section.heading, section.text) }}
+  <ul class="grid gap-x-8 gap-y-12 md:grid-cols-3">
+    {% for item in section["items"] %}
+    <li class="border-ink border-t pt-5">
+      {{ Picture(item.image, 3 / 2, "(min-width: 48rem) 33vw, 100vw", class="mb-5 w-full rounded") }}
+      <h3 class="title-3">{{ item.heading }}</h3>
+      {% if item.text %}
+      <p class="text-soft mt-2">{{ item.text }}</p>
+      {% endif %}
+      {% if item.link %}
+      <p class="mt-4">{{ SiteLink(item.link, "text-link") }}</p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>

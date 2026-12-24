@@ -1,0 +1,25 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          extensions: intl, curl, mbstring
+      # Also installs the packages in composer.lock.
+      - run: npm ci
+      - run: npm run check
+      # Without a Sanity project the build uses the example content.
+      - run: npm run build

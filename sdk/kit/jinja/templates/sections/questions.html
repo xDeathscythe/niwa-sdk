@@ -1,0 +1,12 @@
+{% from "text.html" import RichText %}
+<div class="wrap grid gap-10 md:grid-cols-[1fr_1.6fr]">
+  <h2 class="title-2">{{ section.heading }}</h2>
+  <div class="border-line border-t">
+    {% for item in section["items"] %}
+    <details class="question border-line border-b">
+      <summary><h3 class="title-3">{{ item.question }}</h3></summary>
+      {{ RichText(item.body, "pb-6") }}
+    </details>
+    {% endfor %}
+  </div>
+</div>

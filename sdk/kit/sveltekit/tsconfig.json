@@ -1,0 +1,13 @@
+{
+  "extends": "$app/tsconfig",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "types": ["$app/types", "node"],
+    "checkJs": false
+  },
+  "include": ["src", "sanity", "tests", "scripts", "*.ts"]
+}

@@ -1,0 +1,13 @@
+{
+  "extends": "./.nuxt/tsconfig.json",
+  "compilerOptions": {
+    // The Studio is React. Vue templates do not use these two.
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "noUncheckedIndexedAccess": false,
+    "types": ["node"]
+  },
+  "include": [".nuxt/nuxt.d.ts", "src", "sanity", "tests", "*.ts"],
+  // The base file leaves out the server.
+  "exclude": []
+}

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "nuxt": {
+      "type": "http",
+      "url": "https://nuxt.com/mcp"
+    },
+    "sanity": {
+      "type": "http",
+      "url": "https://mcp.sanity.io"
+    },
+    "niwa": {
+      "type": "http",
+      "url": "https://hub.niwachat.com/sdk/mcp"
+    }
+  }
+}

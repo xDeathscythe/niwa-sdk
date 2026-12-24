@@ -1,0 +1,29 @@
+{% from "text.html" import SiteLink %}
+{% set logo = picture_source(site.logo) %}
+<header class="border-line border-b">
+  <a href="#content" class="skip-link">{{ t.skip }}</a>
+  <div class="wrap flex min-h-18 items-center justify-between gap-6">
+    <a href="{{ home }}" class="font-display text-xl">
+      {% if logo %}
+      <img src="{{ logo.src }}" width="{{ logo.width }}" height="{{ logo.height }}" alt="{{ site.name }}" class="h-8 w-auto">
+      {% else %}
+      {{ site.name }}
+      {% endif %}
+    </a>
+    {% if site.headerLinks %}
+    {% set links %}
+      {% for link in site.headerLinks %}
+      <li>{{ SiteLink(link, "nav-link") }}</li>
+      {% endfor %}
+    {% endset %}
+    <nav aria-label="{{ t.menu }}">
+      <ul class="hidden gap-7 md:flex">{{ links }}</ul>
+      {# Opens and closes without JavaScript. #}
+      <details class="menu md:hidden">
+        <summary>{{ t.menu }}</summary>
+        <ul>{{ links }}</ul>
+      </details>
+    </nav>
+    {% endif %}
+  </div>
+</header>

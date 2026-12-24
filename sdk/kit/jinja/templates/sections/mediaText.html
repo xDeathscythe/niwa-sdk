@@ -1,0 +1,10 @@
+{% from "media.html" import Media %}
+{% from "text.html" import Buttons, RichText %}
+<div class="wrap grid items-center gap-12 md:grid-cols-2">
+  <div class="{{ "md:order-last" if section.side == "left" else "" }}">
+    <h2 class="title-2">{{ section.heading }}</h2>
+    {{ RichText(section.body, "mt-5") }}
+    {{ Buttons(section.links) }}
+  </div>
+  {{ Media(section.media, 4 / 3, "(min-width: 48rem) 50vw, 100vw", class="w-full rounded") }}
+</div>

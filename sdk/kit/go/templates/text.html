@@ -1,0 +1,37 @@
+{{/* Every kind of link from the Studio. Without a published target nothing is shown. */}}
+{{define "site-link"}}
+{{- if .Href}}<a href="{{.Href}}" class="{{.Class}}"{{if .NewTab}} target="_blank" rel="noopener"{{end}}>{{.Label}}</a>{{end -}}
+{{end}}
+
+{{define "buttons"}}
+{{- if .}}
+<p class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+  {{- range $index, $link := .}}
+  {{if $index}}{{template "site-link" siteLink $link "text-link"}}{{else}}{{template "site-link" siteLink $link "button"}}{{end}}
+  {{- end}}
+</p>
+{{- end}}
+{{end}}
+
+{{/* The server escapes the text and makes paragraphs, lists and links. Media stays a component. */}}
+{{define "rich-text"}}
+{{- if .Parts}}
+<div class="prose {{.Class}}">
+  {{- range .Parts}}
+  {{if .Media}}{{template "media" media .Media 0 0 "(min-width: 48rem) 42rem, 100vw" "my-8 w-full rounded"}}{{else}}{{.HTML}}{{end}}
+  {{- end}}
+</div>
+{{- end}}
+{{end}}
+
+{{/* The heading of a section, with a line under it. */}}
+{{define "heading"}}
+{{- if .Heading}}
+<div class="mb-10 max-w-2xl">
+  <h2 class="title-2">{{.Heading}}</h2>
+  {{- with .Text}}
+  <p class="lead mt-4">{{.}}</p>
+  {{- end}}
+</div>
+{{- end}}
+{{end}}

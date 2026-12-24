@@ -1,0 +1,38 @@
+{# Works without JavaScript. With it, the page stays in place and the answer appears under the button. #}
+<site-form>
+  <form action="/api/contact" method="post" class="grid gap-5" data-sending="{{ t.formSending }}" data-failed="{{ t.formFailed }}">
+    <input type="hidden" name="page" value="{{ page.path }}">
+    <input type="hidden" name="language" value="{{ language }}">
+    <label class="field">
+      {{ t.formName }}
+      <input name="name" autocomplete="name" required maxlength="120">
+    </label>
+    <label class="field">
+      {{ t.formEmail }}
+      <input name="email" type="email" autocomplete="email" required maxlength="254">
+    </label>
+    <label class="field">
+      {{ t.formMessage }}
+      <textarea name="message" rows="6" required minlength="5" maxlength="5000"></textarea>
+    </label>
+    {# People do not see this field. Programs that fill in everything do. #}
+    <div hidden>
+      <label>
+        Website
+        <input name="website" tabindex="-1" autocomplete="off">
+      </label>
+    </div>
+    {% if turnstile_key %}
+    <div class="cf-turnstile" data-sitekey="{{ turnstile_key }}" data-language="{{ language }}"></div>
+    {% endif %}
+    <p><button type="submit" class="button">{{ t.formSend }}</button></p>
+    <p role="status" data-status></p>
+    {# Without JavaScript the server answers with the address of the page and one of these IDs. #}
+    {% for id in ["formSent", "formInvalid", "formTooMany", "formFailed"] %}
+    <p id="{{ id }}" class="form-answer">{{ t[id] }}</p>
+    {% endfor %}
+  </form>
+  {% if turnstile_key %}
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  {% endif %}
+</site-form>

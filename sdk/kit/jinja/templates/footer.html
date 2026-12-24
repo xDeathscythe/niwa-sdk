@@ -1,0 +1,37 @@
+{% from "text.html" import SiteLink %}
+{% set city = [site.address.postalCode, site.address.city]|select|join(" ") %}
+{% set address = [site.address.street, city, country_name(site.address.country, language)]|select|join(", ") %}
+<footer class="border-line mt-24 border-t">
+  <div class="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_auto]">
+    <div class="text-soft space-y-3">
+      <p class="font-display text-ink text-xl">{{ site.name }}</p>
+      {% if address %}
+      <address class="not-italic">{{ address }}</address>
+      {% endif %}
+      {% if site.email %}
+      <p><a href="{{ link_href({"kind": "email", "email": site.email}) }}" class="text-link">{{ site.email }}</a></p>
+      {% endif %}
+      {% if site.phone %}
+      <p><a href="{{ link_href({"kind": "phone", "phone": site.phone}) }}" class="text-link">{{ site.phone }}</a></p>
+      {% endif %}
+      {% if site.footerText %}
+      <p>{{ site.footerText }}</p>
+      {% endif %}
+    </div>
+    <ul class="space-y-2">
+      {% for link in site.footerLinks %}
+      <li>{{ SiteLink(link, "nav-link") }}</li>
+      {% endfor %}
+    </ul>
+    {# This page in the other languages, or their homepage when there is no translation. #}
+    {% if languages|length > 1 %}
+    <nav aria-label="{{ t.language }}">
+      <ul class="flex flex-wrap gap-5">
+        {% for item in languages %}
+        <li><a href="{{ item.path }}" lang="{{ item.id }}" hreflang="{{ item.id }}"{% if item.id == language %} aria-current="true"{% endif %} class="nav-link">{{ item.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</footer>

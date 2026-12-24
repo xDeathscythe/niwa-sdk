@@ -1,0 +1,11 @@
+{% from "media.html" import Picture %}
+<div class="wrap">
+  {% if section.heading %}
+  <h2 class="text-soft mb-8">{{ section.heading }}</h2>
+  {% endif %}
+  <ul class="flex flex-wrap items-center gap-x-12 gap-y-8">
+    {% for item in section["items"] %}
+    <li>{{ Picture(item, sizes="10rem", class="h-9 w-auto") }}</li>
+    {% endfor %}
+  </ul>
+</div>

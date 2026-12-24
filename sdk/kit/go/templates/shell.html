@@ -1,0 +1,33 @@
+{{/* The document around every page, the "not found" page included. */ -}}
+<!doctype html>
+<html lang="{{.Language}}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/site.css">
+    {{- if .Preview}}
+    <link rel="stylesheet" href="/assets/preview.css">
+    {{- end}}
+    {{- template "head.html" .}}
+  </head>
+  <body>
+    {{- template "header.html" .}}
+    <main id="content" tabindex="-1">
+      {{- if .Page}}{{template "page.html" .}}{{else}}{{template "not-found.html" .}}{{end}}
+    </main>
+    {{- template "footer.html" .}}
+    {{- if .Preview}}
+    <form action="/api/draft/disable" method="post" class="preview-bar">
+      {{.T.previewing}} <button type="submit">{{.T.stopPreview}}</button>
+    </form>
+    <script type="module" src="/assets/preview.js"></script>
+    {{- end}}
+    <script type="module" src="/assets/elements.js"></script>
+    {{/* kit:niwa */}}
+    {{- with .Niwa}}
+    <script defer src="{{.Base}}/embed.js" data-store="{{.Store}}" data-locale="{{$.Language}}"></script>
+    {{- end}}
+    {{/* /kit:niwa */}}
+  </body>
+</html>

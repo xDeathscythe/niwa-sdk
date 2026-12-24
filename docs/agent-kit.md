@@ -29,7 +29,7 @@ Start with **Auto** under **Coding agent brief** or select an explicit project t
 Use the SDK download on the page, or the matching local archive in the server distribution. The brief gives the exact version and install command. Install that archive from the storefront project before running its installer. A local Vite preview for the demo store uses the following command.
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store atelier --base http://127.0.0.1:4317 --app vite --mcp cursor
+node node_modules/niwa-ai/cli.js --store atelier --base http://127.0.0.1:4317 --app vite --mcp cursor
 ```
 
 Check the proposed files and verify the registered store. Once the owner approves the changes, append `--write`. If the project already has a custom MCP configuration, preserve it and merge the public entry manually. You can omit `--mcp` for a storefront-only install. To undo generated edits, repeat the original command with `--remove --write`. Inspect the project diff and remove the package only if the site no longer uses it.

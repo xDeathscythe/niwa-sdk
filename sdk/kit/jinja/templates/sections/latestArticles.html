@@ -1,0 +1,8 @@
+{% from "article-list.html" import ArticleList %}
+{% from "text.html" import Heading %}
+{% if section.articles %}
+<div class="wrap">
+  {{ Heading(section.heading) }}
+  {{ ArticleList(section.articles[:section.count], language, t) }}
+</div>
+{% endif %}

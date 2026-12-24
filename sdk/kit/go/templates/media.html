@@ -1,0 +1,10 @@
+{{/* Made with `picture` and `media` in internal/server/views.go. */}}
+{{define "picture"}}
+{{- with .Source}}<img src="{{.Src}}"{{if .Srcset}} srcset="{{.Srcset}}" sizes="{{$.Sizes}}"{{end}} width="{{.Width}}" height="{{.Height}}" alt="{{$.Alt}}" loading="{{if $.First}}eager{{else}}lazy{{end}}"{{if $.First}} fetchpriority="high"{{end}} decoding="async" class="{{$.Class}}" style="{{$.Style}}">{{end -}}
+{{end}}
+
+{{/* Image, Mux video, Rive or Lottie. The space is reserved before the file arrives. */}}
+{{define "media"}}
+{{- with .Player}}<site-media kind="{{.Kind}}" src="{{.Src}}"{{if .Loop}} loop="true"{{end}} label="{{$.Alt}}" style="{{.Style}}">{{template "picture" $}}</site-media>
+{{- else}}{{template "picture" .}}{{end -}}
+{{end}}

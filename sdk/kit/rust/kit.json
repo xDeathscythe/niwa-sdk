@@ -1,0 +1,34 @@
+{
+  "platform": "rust",
+  "title": "Rust (Axum)",
+  "layers": ["content", "browser", "native", "jinja"],
+  "paths": {
+    "sections": "templates/sections",
+    "components": "templates",
+    "page": "templates/page.html",
+    "form": "templates/contact-form.html",
+    "shell": "templates/shell.html",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "src/server",
+    "load": "src/server/load.rs",
+    "route": "src/server/route.rs",
+    "seo": "src/server/seo.rs",
+    "markdown": "src/server/markdown.rs",
+    "contact": "src/server/contact.rs",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "templates/article.html",
+      "templates/blog-index.html",
+      "templates/article-list.html",
+      "templates/sections/latestArticles.html"
+    ],
+    "niwa": ["templates/sections/offers.html", "src/server/niwa.rs"]
+  },
+  "dev": {
+    "server": ["cargo", "run"],
+    "watch": ["src/main.rs", "src/server", "Cargo.toml"]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "platform": "sveltekit",
+  "title": "SvelteKit",
+  "layers": [
+    "content",
+    "browser",
+    "site"
+  ],
+  "paths": {
+    "sections": "src/components/Sections.svelte",
+    "components": "src/components",
+    "page": "src/components/PageView.svelte",
+    "form": "src/components/ContactForm.svelte",
+    "shell": "src/components/Shell.svelte",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "src/server",
+    "load": "src/server/load.ts",
+    "route": "src/server/route.ts",
+    "seo": "src/server/seo.ts",
+    "markdown": "src/server/markdown.ts",
+    "contact": "src/server/contact.ts",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "src/components/Article.svelte",
+      "src/components/ArticleList.svelte",
+      "src/components/BlogIndex.svelte",
+      "src/components/sections/LatestArticles.svelte",
+      "src/routes/[[lang=language]]/feed.xml"
+    ],
+    "niwa": [
+      "src/components/sections/Offers.svelte"
+    ]
+  }
+}

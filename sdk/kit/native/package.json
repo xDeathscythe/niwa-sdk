@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "export": "node scripts/export.mjs",
+    "assets": "node scripts/assets.mjs",
+    "studio": "node scripts/studio.mjs"
+  },
+  "devDependencies": {
+    "@sanity/visual-editing": "6.3.0",
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "0.28.2"
+  }
+}

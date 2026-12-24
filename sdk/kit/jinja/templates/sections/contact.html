@@ -1,0 +1,9 @@
+<div class="wrap grid gap-10 md:grid-cols-[1fr_1.3fr]">
+  <div>
+    <h2 class="title-2">{{ section.heading }}</h2>
+    {% if section.text %}
+    <p class="lead mt-4">{{ section.text }}</p>
+    {% endif %}
+  </div>
+  {% include "contact-form.html" %}
+</div>

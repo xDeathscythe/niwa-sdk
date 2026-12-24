@@ -1,0 +1,23 @@
+{{/* Picks the view for a document type. A type without its own view shows its sections. */}}
+{{- if eq .Page.Type "legal"}}
+{{template "legal.html" .}}
+{{/* kit:blog */}}
+{{- else if eq .Page.Type "article"}}
+{{template "article.html" .}}
+{{- else if eq .Page.Type "blogIndex"}}
+{{template "blog-index.html" .}}
+{{/* /kit:blog */}}
+{{- else}}
+{{- if not .Page.OpensWithHero}}
+<div class="wrap pt-16 md:pt-24">
+  <h1 class="title-1">{{.Page.Title}}</h1>
+</div>
+{{- end}}
+{{- range $section := .Page.Sections}}
+{{- with section $ $section}}
+<section{{with $section.Anchor}} id="{{.}}"{{end}} class="{{if ne $section.Type "hero"}}mt-20 md:mt-28{{end}}"{{if $.Preview}} data-sanity="id={{$.Page.ID}};type={{$.Page.Type}};path=sections:{{$section.ID}};base=%2Fstudio"{{end}}>
+{{.}}
+</section>
+{{- end}}
+{{- end}}
+{{- end}}

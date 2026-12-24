@@ -28,7 +28,7 @@ Register the storefront origin in the workspace. Publish a native appointment se
 To mount in JavaScript with the installed package, use this entry point after the body exists.
 
 ```js
-import { mountNativeVisitor } from '@niwachat/sdk/native-visitor'
+import { mountNativeVisitor } from 'niwa-ai/native-visitor'
 
 const widget = mountNativeVisitor({
   base: location.origin,
@@ -52,9 +52,9 @@ Tracking starts off. With the visitor's explicit permission, add `data-analytics
 3. Preview, apply and check:
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto --write
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto --check
+node node_modules/niwa-ai/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto
+node node_modules/niwa-ai/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto --write
+node node_modules/niwa-ai/cli.js --store STORE_ID --base https://hub.niwachat.com --app auto --check
 ```
 
 Use Node 24. Run the installer by this path. `npx niwa` can download an unrelated package with the same short name.
@@ -73,28 +73,15 @@ Build and publish the site, then choose **Check installation** in the workspace.
 
 To remove Niwa, repeat the original command with `--remove`, review it and add `--write`. Code that was reformatted or edited is left for you. The package itself stays installed.
 
-## Verify the domain
+## List offers in the marketplace
 
-On a hosted Niwa server open **Catalog → Domain verification → Set up verification**. Choose one method for the exact host shown in the panel.
+A workspace works from the moment it is registered. Nobody has to prove a domain.
 
-- Add the displayed TXT record to the merchant's DNS. Check the full record name in the DNS console. Choose **Verify DNS** once the record is saved. Niwa also asks the domain's own name servers, so an older cached record does not hold up the check.
-- Download `niwa-verification.json`. Publish it at `https://YOUR_HOST/.well-known/niwa-verification.json` as JSON, with a direct HTTPS response, and choose **Verify file**. The verification file is separate from the optional `niwa.json` discovery pointer.
-
-For a Next.js or Vite project, save the downloaded file in the project root. With the owner's authorization, preview the public file placement and then repeat with `--write`.
-
-```sh
-node node_modules/@niwachat/sdk/cli.js --store studio --base https://hub.niwachat.com --site https://studio.example --verify-domain public
-```
-
-The installer checks the downloaded store ID, the exact site origin and the registration returned by the server. It preserves a different file at the destination. To undo this edit, keep the original download and use the same flags with `--remove --write`. For immediate withdrawal, use **Remove verification** in Catalog. This also turns off marketplace participation.
-
-Keep the DNS record or file published for daily checks. Niwa retries a temporary outage after an hour. A missing or mismatched proof hides the offers on the next check. Each successful check renews the proof for 30 days. During an outage Niwa cannot continue listing past that deadline. Once a check reports a mismatch, restore the record or file and verify again.
-
-A verified domain indicates control of the registered website. Merchant identity, fulfillment and payment approval are separate checks. Each host can be verified for one workspace at a time. The site widget and normal storefront checkout work independently of marketplace participation. The offline development directory uses local demo data without domain checks.
+Only the public marketplace asks for one thing: Niwa has to be on the website. When the owner turns on the listing in **Catalog**, the Hub opens the registered address once and looks for the store ID in the page and in the site's own scripts. A snippet that a tag manager adds later is not seen, so put it in the page itself. Turning the listing off works at any time.
 
 ## Share selected public copy from a JavaScript site
 
-Use this option when the registered homepage sends an empty HTML shell and JavaScript supplies its public content. The Hub prefers readable HTML and follows the verified site's access rules. You can skip this step if the page already provides its headings and paragraphs in the initial HTML.
+Use this option when the registered homepage sends an empty HTML shell and JavaScript supplies its public content. The Hub prefers readable HTML and follows the site's access rules. You can skip this step if the page already provides its headings and paragraphs in the initial HTML.
 
 1. In your own project, mark one public `main` or `article` on each chosen page. Set `data-niwa-public` to that page's exact path, including its leading slash. Keep the marker off account pages, checkout, private previews and personalized content. Exclude any private section with `data-niwa-private`.
 2. Build the public site locally. Use the production output, typically `dist` for Vite or `out` for a Next.js static export. The optional preview uses the project's `playwright-core` and an installed Chrome or Playwright Chromium. Normal widget installation has no browser requirement.
@@ -108,7 +95,7 @@ Use this option when the registered homepage sends an empty HTML shell and JavaS
 ```
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store studio --site https://studio.example --snapshot public --preview-dist dist --page / --page /services
+node node_modules/niwa-ai/cli.js --store studio --site https://studio.example --snapshot public --preview-dist dist --page / --page /services
 ```
 
 The installer runs the local build in a fresh offline browser. It supplies only project HTML, JavaScript and CSS. It has no merchant login and cannot load content through an API. Pages with a password field or an indexing restriction are excluded. The installer collects public headings, short text and action labels from the marked region. It skips forms, hidden content and Niwa widgets. Review every line of the JSON before saving it. Any visitor can read this file after you publish the site.
@@ -120,7 +107,7 @@ Rebuild and publish through your normal site release. Confirm the host serves `/
 For removal, preview the following command without a build or browser. After reviewing the destination, repeat with the new `--write --approve-snapshot REVIEW_ID` and publish the site again. A changed or unrelated file is preserved.
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store studio --site https://studio.example --snapshot public --remove
+node node_modules/niwa-ai/cli.js --store studio --site https://studio.example --snapshot public --remove
 ```
 
 ## Let shopping agents find the store
@@ -128,7 +115,7 @@ node node_modules/@niwachat/sdk/cli.js --store studio --site https://studio.exam
 A merchant who joined the marketplace can publish a pointer at `public/.well-known/niwa.json`. The widget already adds a discovery link to the page head. The pointer serves agents without JavaScript.
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base https://hub.niwachat.com --site https://shop.example --discovery public
+node node_modules/niwa-ai/cli.js --store STORE_ID --base https://hub.niwachat.com --site https://shop.example --discovery public
 ```
 
 Review it, add `--write` and make sure the build includes the hidden directory. `--remove --write` takes it away.
@@ -137,7 +124,7 @@ Review it, add `--write` and make sure the build includes the hidden directory. 
 
 ```sh
 npm install -D @modelcontextprotocol/sdk@1 zod@4
-node node_modules/@niwachat/sdk/cli.js --install-mcp --store STORE_ID --base https://hub.niwachat.com --app auto --mcp claude
+node node_modules/niwa-ai/cli.js --install-mcp --store STORE_ID --base https://hub.niwachat.com --app auto --mcp claude
 ```
 
 The `preview_installation` tool reports paths, proposed edits and public settings. It cannot read other files or change the address, and it sends no source code to Niwa. With `--allow-write` the agent can apply one reviewed preview within five minutes.

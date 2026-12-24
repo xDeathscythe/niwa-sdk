@@ -1,0 +1,10 @@
+{% from "media.html" import Picture %}
+{% from "text.html" import Heading %}
+<div class="wrap">
+  {{ Heading(section.heading) }}
+  <ul class="grid grid-cols-2 gap-4 md:grid-cols-3">
+    {% for item in section["items"] %}
+    <li>{{ Picture(item, 1, "(min-width: 48rem) 33vw, 50vw", class="w-full rounded") }}</li>
+    {% endfor %}
+  </ul>
+</div>

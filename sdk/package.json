@@ -1,6 +1,6 @@
 {
-  "name": "@niwachat/sdk",
-  "version": "0.1.85",
+  "name": "niwa-ai",
+  "version": "0.1.88",
   "type": "module",
   "description": "Connect a storefront to Niwa's sales assistant, product catalog, checkout and booking tools.",
   "keywords": [
@@ -25,6 +25,7 @@
     "native-*.woff2",
     "native-font-OFL.txt",
     "native-*.css",
+    "kit/",
     "AGENTS.md",
     "LICENSE.md",
     "examples/README.md",
@@ -84,7 +85,7 @@
     "./embed.js": "./embed.js"
   },
   "bin": {
-    "niwa": "./cli.js"
+    "niwa": "cli.js"
   },
   "scripts": {
     "build": "node src/build.mjs",

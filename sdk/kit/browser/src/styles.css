@@ -1,0 +1,290 @@
+@import "tailwindcss";
+@source not "../sanity";
+
+/* The look of the site. Change these values first. */
+@theme {
+  --color-paper: #faf9f5;
+  --color-ink: #1d2a24;
+  --color-soft: #56625b;
+  --color-line: #d9dcd3;
+  --color-accent: #1f6b4a;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --font-sans: "Avenir Next", Avenir, "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.375rem;
+}
+
+/* Pages change with a short fade, and named images move to their new place. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    scroll-padding-top: 2rem;
+    text-size-adjust: 100%;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  img {
+    background-position: center;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - 2.5rem, 72rem);
+    margin-inline: auto;
+  }
+  .title-1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+  .title-2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 1.4rem + 1.7vw, 2.75rem);
+    line-height: 1.12;
+  }
+  .title-3 {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+  .lead {
+    color: var(--color-soft);
+    font-size: 1.2rem;
+    line-height: 1.55;
+  }
+  .button {
+    display: inline-block;
+    padding: 0.75rem 1.4rem;
+    border-radius: var(--radius);
+    background: var(--color-accent);
+    color: #fff;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .button:hover {
+    background: var(--color-ink);
+  }
+  .bg-ink .button {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .bg-ink .button:hover {
+    background: #fff;
+  }
+  .button[aria-disabled] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+  .text-link,
+  .prose a {
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+  }
+  .text-link:hover,
+  .prose a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .nav-link {
+    display: inline-block;
+    padding-block: 0.25rem;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 20;
+    padding: 0.6rem 1rem;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .menu {
+    position: relative;
+  }
+  .menu summary {
+    padding: 0.5rem 0;
+    list-style: none;
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu ul {
+    position: absolute;
+    right: 0;
+    z-index: 10;
+    display: grid;
+    min-width: 13rem;
+    gap: 0.4rem;
+    padding: 1.1rem 1.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-paper);
+  }
+
+  .prose {
+    max-width: 42rem;
+  }
+  .prose > * + * {
+    margin-top: 1.1em;
+  }
+  .prose h2 {
+    margin-top: 2em;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+  .prose h3 {
+    margin-top: 1.7em;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    line-height: 1.3;
+  }
+  .prose ul {
+    padding-left: 1.2rem;
+    list-style: disc;
+  }
+  .prose ol {
+    padding-left: 1.4rem;
+    list-style: decimal;
+  }
+  .prose blockquote {
+    padding-left: 1.2rem;
+    border-left: 2px solid var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 1.2em;
+  }
+  .prose code {
+    font-size: 0.92em;
+  }
+
+  .question summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.2rem;
+    list-style: none;
+  }
+  .question summary::-webkit-details-marker {
+    display: none;
+  }
+  .question summary::after {
+    content: "+";
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+  .question[open] summary::after {
+    content: "\2212";
+  }
+
+  .field {
+    display: grid;
+    gap: 0.4rem;
+    font-weight: 600;
+  }
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    /* 3:1 against the page, so the edge of the field is visible. */
+    border: 1px solid #7c877f;
+    border-radius: var(--radius);
+    background: #fff;
+    font-weight: 400;
+  }
+  .form-answer {
+    display: none;
+  }
+  .form-answer:target {
+    display: block;
+  }
+
+  site-media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+  site-media > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  site-media > .player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* The frame has the ratio of the video, so a still image with another one fills it. */
+  mux-player {
+    --media-object-fit: cover;
+  }
+  site-media[data-playing] > img {
+    visibility: hidden;
+  }
+
+  .preview-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    padding: 0.6rem 1.2rem;
+    background: #ffe9a8;
+    color: #1d2a24;
+    text-align: center;
+  }
+  .preview-bar button {
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

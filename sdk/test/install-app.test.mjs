@@ -5,7 +5,7 @@ import {promisify} from 'node:util'
 import {createServer} from 'node:http'
 import {dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {mkdir,mkdtemp,readFile,readdir,symlink,writeFile} from 'node:fs/promises'
+import {mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises'
 import {routeFile,startDeps,startDocument as rootDocument} from './tanstack-fixture.mjs'
 
 const data=fileURLToPath(new URL('../.data/',import.meta.url))
@@ -22,7 +22,7 @@ async function workspace(t) {
   const site='http://localhost:5000'
   await new Promise(done=>api.listen(0,'127.0.0.1',done))
   const base='http://127.0.0.1:'+api.address().port
-  t.after(()=>api.close())
+  t.after(()=>{api.close();return rm(root,{recursive:true,force:true,maxRetries:3})})
   const cli=(...args)=>promisify(execFile)(process.execPath,[bin,'--store','studio','--base',base,...args],{cwd})
   const put=async (file,src)=>{await mkdir(dirname(join(cwd,file)),{recursive:true});await writeFile(join(cwd,file),src)}
   const get=file=>readFile(join(cwd,file),'utf8')
@@ -89,7 +89,7 @@ test('customized components, executable project files and malformed layouts neve
   for(const code of [
     'export default function Layout(){ return <html><body/><body/></html> }',
     'const NiwaStorefront = 3; export default () => <html><body></body></html>',
-    'import { Niwa as Existing } from "@niwachat/sdk/react";export default () => <html><body><Existing /></body></html>',
+    'import { Niwa as Existing } from "niwa-ai/react";export default () => <html><body><Existing /></body></html>',
     'export default () => <html><body dangerouslySetInnerHTML={{__html:""}}></body></html>',
     'export default function Broken(){return <html><body>'
   ]){
@@ -137,8 +137,8 @@ test('Vite skips a project that already mounts Niwa in its direct module',async 
   const {put,get,cli}=await workspace(t)
   const html='<html><body><script type="module" src="/src/main.tsx"></script></body></html>'
   await put('index.html',html)
-  // The second name is the one used before 0.1.85.
-  for(const name of ['@niwachat/sdk','@niwa/sdk']){
+  // The current name and the two former ones.
+  for(const name of ['niwa-ai','@niwachat/sdk','@niwa/sdk']){
     await put('src/main.tsx','import {Niwa as Assistant} from "'+name+'/react"; export default ()=><Assistant/>')
     await assert.rejects(cli('--app','vite','--write'),/preserved/,name)
     assert.equal(await get('index.html'),html)
@@ -177,7 +177,7 @@ test('Dynamic, ambiguous and customized TanStack routes leave the app and client
     startDocument.replace('<Scripts />',''),
     startDocument.replace('<Scripts />','<Scripts /><Scripts />'),
     startDocument.replace('<Scripts />','<script data-store="other" src="https://hub.example/embed.js"/><Scripts />'),
-    "import {Niwa} from '@niwachat/sdk/react'\n"+startDocument
+    "import {Niwa} from 'niwa-ai/react'\n"+startDocument
   ]){
     await put(routeFile,source)
     await assert.rejects(install())
@@ -241,7 +241,7 @@ test('Auto never guesses between projects or overwrites existing appointment wid
     assert.ok(!(await readdir(cwd)).includes('.mcp.json'))
   }
   await put('index.html','<body><script type="module" src="/main.ts"></script></body>')
-  await put('main.ts','import {mountNativeVisitor} from "@niwachat/sdk/native-visitor"')
+  await put('main.ts','import {mountNativeVisitor} from "niwa-ai/native-visitor"')
   await assert.rejects(cli('--app','auto','--write'),/preserved/)
   await put('package.json','{"dependencies":{"vite":"8"}}')
   await assert.rejects(cli('--app','auto','--write'),/preserved/)

@@ -1,0 +1,35 @@
+{
+  "platform": "python",
+  "title": "Python (FastAPI)",
+  "layers": ["content", "browser", "native", "jinja"],
+  "paths": {
+    "sections": "templates/sections",
+    "components": "templates",
+    "page": "templates/page.html",
+    "form": "templates/contact-form.html",
+    "shell": "templates/shell.html",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "src/server",
+    "load": "src/server/load.py",
+    "route": "src/server/route.py",
+    "seo": "src/server/seo.py",
+    "markdown": "src/server/markdown.py",
+    "contact": "src/server/contact.py",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "templates/article.html",
+      "templates/blog-index.html",
+      "templates/article-list.html",
+      "templates/sections/latestArticles.html",
+      "src/server/feed.py"
+    ],
+    "niwa": ["templates/sections/offers.html", "src/server/niwa.py", "tests/test_niwa.py"]
+  },
+  "dev": {
+    "server": ["uv", "run", "python", "src/main.py"],
+    "watch": ["src/main.py", "src/server", "pyproject.toml"]
+  }
+}

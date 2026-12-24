@@ -1,0 +1,20 @@
+<header class="border-line border-b">
+  <a href="#content" class="skip-link">{{.T.skip}}</a>
+  <div class="wrap flex min-h-18 items-center justify-between gap-6">
+    <a href="{{.Home}}" class="font-display text-xl">
+      {{- with logo .Site.Logo}}<img src="{{.Src}}" width="{{.Width}}" height="{{.Height}}" alt="{{$.Site.Name}}" class="h-8 w-auto">{{else}}{{.Site.Name}}{{end -}}
+    </a>
+    {{- if .Site.HeaderLinks}}
+    <nav aria-label="{{.T.menu}}">
+      <ul class="hidden gap-7 md:flex">{{template "header-links" .Site.HeaderLinks}}</ul>
+      {{/* Opens and closes without JavaScript. */ -}}
+      <details class="menu md:hidden">
+        <summary>{{.T.menu}}</summary>
+        <ul>{{template "header-links" .Site.HeaderLinks}}</ul>
+      </details>
+    </nav>
+    {{- end}}
+  </div>
+</header>
+
+{{define "header-links"}}{{range .}}<li>{{template "site-link" siteLink . "nav-link"}}</li>{{end}}{{end}}

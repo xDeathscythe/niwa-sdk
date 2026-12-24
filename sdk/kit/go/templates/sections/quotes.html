@@ -1,0 +1,14 @@
+<div class="wrap">
+  {{- template "heading" .Section}}
+  <div class="grid gap-10 {{if gt (len .Section.Items) 1}}md:grid-cols-2{{end}}">
+    {{- range .Section.Items}}
+    <figure>
+      <blockquote class="font-display text-2xl leading-snug">{{.Quote}}</blockquote>
+      <figcaption class="text-soft mt-5 flex items-center gap-3">
+        {{template "picture" picture .Image 1 1 "3rem" "size-12 rounded-full"}}
+        <span><span class="text-ink block">{{.Person}}</span>{{.Position}}</span>
+      </figcaption>
+    </figure>
+    {{- end}}
+  </div>
+</div>

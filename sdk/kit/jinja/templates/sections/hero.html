@@ -1,0 +1,24 @@
+{% from "media.html" import Media %}
+{% from "text.html" import Buttons %}
+{% set copy %}
+<div class="{{ "max-w-4xl" if section.layout == "text" else "max-w-2xl" }}">
+  <h1 class="title-1">{{ section.heading }}</h1>
+  {% if section.text %}
+  <p class="lead mt-6">{{ section.text }}</p>
+  {% endif %}
+  {{ Buttons(section.links) }}
+</div>
+{% endset %}
+{% if section.layout == "text" or not section.media %}
+<div class="wrap pt-20 pb-10 md:pt-28">{{ copy }}</div>
+{% elif section.layout == "cover" %}
+<div>
+  <div class="wrap pt-16 pb-12 md:pt-24">{{ copy }}</div>
+  {{ Media(section.media, 21 / 9, first=true, class="w-full") }}
+</div>
+{% else %}
+<div class="wrap grid items-center gap-12 pt-14 md:grid-cols-[1.1fr_1fr] md:pt-20">
+  {{ copy }}
+  {{ Media(section.media, 4 / 5, "(min-width: 48rem) 45vw, 100vw", true, "w-full rounded") }}
+</div>
+{% endif %}

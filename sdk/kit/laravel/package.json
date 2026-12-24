@@ -1,0 +1,17 @@
+{
+  "name": "site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12" },
+  "scripts": {
+    "postinstall": "composer install && node scripts/key.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run export && npm run assets && npm run studio && php artisan view:cache",
+    "format": "biome check --write && php vendor/bin/pint",
+    "start": "php artisan site:start",
+    "types": "npm run export && php vendor/bin/pint --test && php vendor/bin/phpstan analyse --memory-limit=1G --no-progress && php vendor/bin/phpunit"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

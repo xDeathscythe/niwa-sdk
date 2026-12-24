@@ -1,0 +1,10 @@
+<div class="wrap">
+  {{- with .Section.Heading}}
+  <h2 class="text-soft mb-8">{{.}}</h2>
+  {{- end}}
+  <ul class="flex flex-wrap items-center gap-x-12 gap-y-8">
+    {{- range .Section.Items}}
+    <li>{{template "picture" picture .Picture 0 0 "10rem" "h-9 w-auto"}}</li>
+    {{- end}}
+  </ul>
+</div>

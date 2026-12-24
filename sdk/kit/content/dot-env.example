@@ -1,0 +1,28 @@
+# `npm run setup` writes the Sanity values. The site runs on example content until then.
+SANITY_PROJECT_ID=
+SANITY_DATASET=production
+# Reads drafts for the preview.
+SANITY_READ_TOKEN=
+# Saves messages from the contact form.
+SANITY_WRITE_TOKEN=
+# Proves that a request to /api/revalidate comes from Sanity.
+SANITY_WEBHOOK_SECRET=
+
+# Public address, for example https://www.example.com
+SITE_URL=
+
+# "user:password" asks for a password on every page and hides the site from search engines.
+SITE_PASSWORD=
+
+# Sends each message by email as well (resend.com).
+RESEND_API_KEY=
+CONTACT_FROM=
+CONTACT_TO=
+
+# Extra protection for the form (Cloudflare Turnstile). The site works without it.
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Niwa chat and catalog. The store ID is in Install & billing on hub.niwachat.com.
+NIWA_STORE=
+NIWA_BASE=https://hub.niwachat.com

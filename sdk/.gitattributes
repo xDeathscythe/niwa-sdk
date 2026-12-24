@@ -1,0 +1,3 @@
+# Files of the site kit leave this repository unchanged, whatever the settings of Git are.
+kit/** text=auto eol=lf
+kit/**/*.png binary

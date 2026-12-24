@@ -1,0 +1,25 @@
+{{with .Section}}
+{{if or (eq .Layout "text") (not .Media)}}
+<div class="wrap pt-20 pb-10 md:pt-28">{{template "hero-copy" .}}</div>
+{{else if eq .Layout "cover"}}
+<div>
+  <div class="wrap pt-16 pb-12 md:pt-24">{{template "hero-copy" .}}</div>
+  {{template "media" media .Media 21 9 "100vw" "w-full" | first}}
+</div>
+{{else}}
+<div class="wrap grid items-center gap-12 pt-14 md:grid-cols-[1.1fr_1fr] md:pt-20">
+  {{template "hero-copy" .}}
+  {{template "media" media .Media 4 5 "(min-width: 48rem) 45vw, 100vw" "w-full rounded" | first}}
+</div>
+{{end}}
+{{end}}
+
+{{define "hero-copy"}}
+<div class="{{if eq .Layout "text"}}max-w-4xl{{else}}max-w-2xl{{end}}">
+  <h1 class="title-1">{{.Heading}}</h1>
+  {{- with .Text}}
+  <p class="lead mt-6">{{.}}</p>
+  {{- end}}
+  {{- template "buttons" .Links}}
+</div>
+{{end}}

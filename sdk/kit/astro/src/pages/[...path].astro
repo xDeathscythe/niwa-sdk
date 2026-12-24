@@ -1,0 +1,78 @@
+---
+import { VisualEditing } from '@sanity/astro/visual-editing'
+import { languageOf } from '../../sanity/languages.ts'
+import { NotFound } from '../components/layout.tsx'
+import { offersOn, PageView } from '../components/page.tsx'
+import { emptySite, Scripts, Shell } from '../components/shell.tsx'
+import { words } from '../i18n/index.ts'
+import { cleanPath, getPage, getRedirect, getSite } from '../server/content.ts'
+import { getOffers } from '../server/niwa.ts'
+import { jsonForScript, pageSeo, structuredData } from '../server/seo.ts'
+import '../styles.css'
+
+const { draft } = Astro.locals
+const path = cleanPath(Astro.url.pathname)
+const language = languageOf(path)
+const [page, found] = await Promise.all([getPage(path, draft), getSite(language, draft)])
+const site = found ?? emptySite
+
+if (!page) {
+  const moved = await getRedirect(path)
+  if (moved) return Astro.redirect(moved.to, moved.permanent ? 308 : 307)
+  Astro.response.status = 404
+}
+const seo = page && pageSeo(page, site)
+const count = page ? offersOn(page) : 0
+const offers = count ? await getOffers(language, count) : null
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>{seo ? seo.title : `${words(language).notFoundTitle} | ${site.name}`}</title>
+    {!seo?.index && <meta name="robots" content="noindex, nofollow" />}
+    {
+      seo && (
+        <>
+          <meta name="description" content={seo.description} />
+          <link rel="canonical" href={seo.canonical} />
+          {seo.alternates.map((item) => (
+            <link rel="alternate" hreflang={item.language} href={item.url} />
+          ))}
+          {seo.markdown && <link rel="alternate" type="text/markdown" href={seo.markdown} />}
+          <meta property="og:type" content={seo.type} />
+          <meta property="og:title" content={seo.title} />
+          <meta property="og:description" content={seo.description} />
+          <meta property="og:url" content={seo.canonical} />
+          <meta property="og:site_name" content={seo.siteName} />
+          <meta property="og:locale" content={seo.locale} />
+          {seo.image && (
+            <>
+              <meta property="og:image" content={seo.image.url} />
+              <meta property="og:image:width" content={String(seo.image.width)} />
+              <meta property="og:image:height" content={String(seo.image.height)} />
+              <meta property="og:image:alt" content={seo.image.alt} />
+            </>
+          )}
+          {seo.type === 'article' && <meta property="article:published_time" content={seo.publishedAt} />}
+          {seo.type === 'article' && <meta property="article:modified_time" content={seo.updatedAt} />}
+          <meta name="twitter:card" content={seo.image ? 'summary_large_image' : 'summary'} />
+        </>
+      )
+    }
+    {page && <script is:inline type="application/ld+json" set:html={jsonForScript(structuredData(page, site))} />}
+  </head>
+  <body>
+    <Shell site={site} language={language} translations={page?.translations} preview={draft}>
+      {page ? <PageView page={page} offers={offers} /> : <NotFound language={language} />}
+    </Shell>
+    <Scripts language={language} />
+    <script>
+      import '../client/elements.ts'
+    </script>
+    {draft && <VisualEditing enabled experimental_refreshStrategy="in-place" />}
+  </body>
+</html>

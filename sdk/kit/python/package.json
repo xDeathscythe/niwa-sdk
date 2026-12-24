@@ -1,0 +1,16 @@
+{
+  "name": "site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run export && npm run assets && npm run studio && uv sync --locked --compile-bytecode",
+    "format": "biome check --write && uv run ruff check --fix && uv run ruff format",
+    "start": "uv run --locked --no-dev python src/main.py",
+    "types": "npm run export && uv run ruff check && uv run ruff format --check && uv run mypy && uv run pytest -q"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

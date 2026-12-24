@@ -1,0 +1,30 @@
+<article class="wrap py-14 md:py-20">
+  {{- with .Page.Index}}
+  <p class="mb-8"><a href="{{href .Path}}" class="text-link">{{.Title}}</a></p>
+  {{- end}}
+  <header class="max-w-3xl">
+    <h1 class="title-1">{{.Page.Title}}</h1>
+    <p class="lead mt-6">{{.Page.Excerpt}}</p>
+    <p class="text-soft mt-6">
+      {{- with .Page.Author}}
+      {{$.T.by}} {{.Name}},
+      {{- end}}
+      {{- with .Page.PublishedAt}}
+      <time datetime="{{.}}">{{date . $.Language}}</time>
+      {{- end}}
+    </p>
+  </header>
+  {{template "picture" picture .Page.Cover 2 1 "100vw" "my-12 w-full rounded" | first | moves .Page.ID}}
+  {{- template "rich-text" richText .Page.Body ""}}
+  {{- with .Page.Author}}
+  {{- if .Bio}}
+  <footer class="border-line mt-16 flex max-w-2xl items-start gap-5 border-t pt-8">
+    {{template "picture" picture .Image 1 1 "4rem" "size-16 rounded-full"}}
+    <div>
+      <p>{{if .URL}}<a href="{{.URL}}" class="text-link">{{.Name}}</a>{{else}}{{.Name}}{{end}}</p>
+      <p class="text-soft mt-1">{{.Bio}}</p>
+    </div>
+  </footer>
+  {{- end}}
+  {{- end}}
+</article>

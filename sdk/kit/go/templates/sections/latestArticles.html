@@ -1,0 +1,6 @@
+{{if .Section.Articles}}
+<div class="wrap">
+  {{- template "heading" .Section}}
+  {{- template "article-list.html" articleList .View .Section.Latest}}
+</div>
+{{end}}

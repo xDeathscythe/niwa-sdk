@@ -1,0 +1,35 @@
+{
+  "platform": "go",
+  "title": "Go (net/http)",
+  "layers": ["content", "browser", "native"],
+  "paths": {
+    "sections": "templates/sections",
+    "components": "templates",
+    "page": "templates/page.html",
+    "form": "templates/contact-form.html",
+    "shell": "templates/shell.html",
+    "browser": "src/client/elements.ts",
+    "styles": "src/styles.css",
+    "server": "internal/server",
+    "load": "internal/server/load.go",
+    "route": "internal/server/route.go",
+    "seo": "internal/server/seo.go",
+    "markdown": "internal/server/markdown.go",
+    "contact": "internal/server/contact.go",
+    "types": "sanity/types.ts"
+  },
+  "trim": {
+    "blog": [
+      "templates/article.html",
+      "templates/blog-index.html",
+      "templates/article-list.html",
+      "templates/sections/latestArticles.html",
+      "internal/server/blog.go"
+    ],
+    "niwa": ["templates/sections/offers.html", "internal/server/niwa.go", "internal/server/niwa_test.go"]
+  },
+  "dev": {
+    "server": ["go", "run", "-tags", "dev", "."],
+    "watch": ["main.go", "files_dev.go", "internal", "go.mod"]
+  }
+}

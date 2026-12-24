@@ -1,0 +1,9 @@
+<div class="wrap grid gap-10 md:grid-cols-[1fr_1.3fr]">
+  <div>
+    <h2 class="title-2">{{.Section.Heading}}</h2>
+    {{- with .Section.Text}}
+    <p class="lead mt-4">{{.}}</p>
+    {{- end}}
+  </div>
+  {{template "contact-form.html" .}}
+</div>

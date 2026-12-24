@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "next-devtools": {
+      "command": "npx",
+      "args": ["next-devtools-mcp"]
+    },
+    "sanity": {
+      "type": "http",
+      "url": "https://mcp.sanity.io"
+    },
+    "niwa": {
+      "type": "http",
+      "url": "https://hub.niwachat.com/sdk/mcp"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.12" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run export && npm run assets && npm run studio && cargo build --release",
+    "format": "biome check --write && cargo fmt",
+    "start": "cargo run --release --quiet",
+    "types": "npm run export && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

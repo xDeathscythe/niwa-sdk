@@ -1,0 +1,28 @@
+{
+  "name": "site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.12"
+  },
+  "scripts": {
+    "dev": "react-router dev --port 3000",
+    "build": "react-router build",
+    "start": "node --env-file-if-exists=.env node_modules/@react-router/serve/bin.cjs build/server/index.js",
+    "types": "react-router typegen && tsc"
+  },
+  "dependencies": {
+    "@react-router/node": "8.5.5",
+    "@react-router/serve": "8.5.5",
+    "@sanity/visual-editing": "6.3.0",
+    "@vercel/functions": "4.0.8",
+    "react-router": "8.5.5"
+  },
+  "devDependencies": {
+    "@react-router/dev": "8.5.5",
+    "@tailwindcss/vite": "4.3.5",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

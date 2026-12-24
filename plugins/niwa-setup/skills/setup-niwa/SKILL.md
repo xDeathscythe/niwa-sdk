@@ -17,12 +17,12 @@ For a builder with no local project, copy the owner's script from Install in Niw
 
 ## Preview a project
 
-Use Node 24 in a trusted project. Check an existing installation or download the public @niwachat/sdk archive from the Hub. Verify its filename, version and SHA-256 against the authenticated Install page before opening it. Stop if the digest is missing or differs. Install a matching archive with `npm install ./niwachat-sdk-VERSION.tgz --ignore-scripts --no-audit` using its actual filename. Run only the CLI from that installation.
+Use Node 24 in a trusted project. Check an existing installation or download the public niwa-ai archive from the Hub. Verify its filename, version and SHA-256 against the authenticated Install page before opening it. Stop if the digest is missing or differs. Install a matching archive with `npm install ./niwa-ai-VERSION.tgz --ignore-scripts --no-audit` using its actual filename. Run only the CLI from that installation.
 
 Replace STORE_ID and HUB_ORIGIN with public values. The workspace origin must be HTTPS on a public website. The installer supports Next.js App Router, TanStack Start, Vite, simple HTML, SvelteKit and Create React App.
 
 ```sh
-node node_modules/@niwachat/sdk/cli.js --store STORE_ID --base HUB_ORIGIN --app auto
+node node_modules/niwa-ai/cli.js --store STORE_ID --base HUB_ORIGIN --app auto
 ```
 
 With an ambiguous root, choose the verified `--app next`, `tanstack`, `vite`, `html`, `sveltekit` or `cra` explicitly. For Lovable exports, inspect the actual project. Use `tanstack` for a TanStack Start React root document in `src/routes/__root.tsx` or `.jsx` and `vite` for an older React app with a root `index.html`. Use `--html FILE` for a specific static page inside the project.

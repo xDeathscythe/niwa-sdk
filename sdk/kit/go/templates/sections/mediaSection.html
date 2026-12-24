@@ -1,0 +1,8 @@
+{{with .Section}}
+<figure class="{{if ne .Width "full"}}wrap{{end}}">
+  {{template "media" media .Media 0 0 "100vw" "w-full"}}
+  {{- with .Caption}}
+  <figcaption class="text-soft mt-3 text-sm {{if eq $.Section.Width "full"}}wrap{{end}}">{{.}}</figcaption>
+  {{- end}}
+</figure>
+{{end}}
