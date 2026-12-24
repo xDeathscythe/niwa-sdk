@@ -1,0 +1,14 @@
+{
+  "name": "niwa",
+  "description": "Install and check Niwa in a website project",
+  "owner": {
+    "name": "Niwa AI"
+  },
+  "plugins": [
+    {
+      "name": "niwa-setup",
+      "source": "./plugins/niwa-setup",
+      "description": "Inspect, install and verify the Niwa assistant in a storefront project."
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "niwa-setup": {
+      "url": "https://hub.niwachat.com/sdk/mcp"
+    }
+  }
+}

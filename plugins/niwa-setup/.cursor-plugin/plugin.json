@@ -1,0 +1,10 @@
+{
+  "name": "niwa-setup",
+  "version": "0.1.85",
+  "description": "Inspect, install and verify the Niwa assistant in a storefront project.",
+  "author": {
+    "name": "Niwa AI"
+  },
+  "homepage": "https://hub.niwachat.com/sdk",
+  "repository": "https://github.com/xDeathscythe/niwa-sdk"
+}

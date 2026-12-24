@@ -1,0 +1,16 @@
+<link rel="stylesheet" href="./styles.css">
+<main>
+  <header><strong>niwa ai</strong><span>Site settings</span></header>
+  <form novalidate>
+    <label>Store ID or Niwa script<input name="store" maxlength="63" required placeholder="Paste the code from Install &amp; billing" autocapitalize="off" autocomplete="off"></label>
+    <label>Booking service ID <span>Optional</span><input name="service" maxlength="63" placeholder="intro" autocapitalize="off" autocomplete="off"></label>
+    <p id="help"></p>
+    <label>Site footer<textarea readonly rows="4" spellcheck="false"></textarea></label>
+    <div class="buttons">
+      <button type="button" id="copy" disabled>Copy code</button>
+      <button type="submit" id="apply" disabled></button>
+    </div>
+    <button type="button" id="remove" disabled></button>
+    <output role="status" aria-live="polite"></output>
+  </form>
+</main>

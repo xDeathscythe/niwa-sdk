@@ -1,0 +1,126 @@
+{
+  "name": "@niwachat/sdk",
+  "version": "0.1.85",
+  "type": "module",
+  "description": "Connect a storefront to Niwa's sales assistant, product catalog, checkout and booking tools.",
+  "keywords": [
+    "niwa",
+    "mcp",
+    "ecommerce",
+    "booking",
+    "react",
+    "nextjs",
+    "vite"
+  ],
+  "license": "SEE LICENSE IN LICENSE.md",
+  "homepage": "https://hub.niwachat.com/sdk",
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "native-*.png",
+    "native-*.svg",
+    "native-*.woff2",
+    "native-font-OFL.txt",
+    "native-*.css",
+    "AGENTS.md",
+    "LICENSE.md",
+    "examples/README.md",
+    "examples/builders/",
+    "examples/next/app/",
+    "examples/next/package.json",
+    "examples/next/.env.example",
+    "examples/vite/main.tsx",
+    "examples/vite/index.html",
+    "examples/vite/package.json",
+    "examples/vite/tsconfig.json",
+    "examples/vite/.env.example"
+  ],
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./react": {
+      "types": "./react.d.ts",
+      "default": "./react.js"
+    },
+    "./content": {
+      "types": "./content.d.ts",
+      "default": "./content.js"
+    },
+    "./content-embed.js": "./content-embed.js",
+    "./site-content": {
+      "types": "./site-content.d.ts",
+      "default": "./site-content.js"
+    },
+    "./server": {
+      "types": "./server.d.ts",
+      "node": "./server.js"
+    },
+    "./owner-link": {
+      "types": "./owner-link.d.ts",
+      "default": "./owner-link.js"
+    },
+    "./agency": {
+      "types": "./agency.d.ts",
+      "default": "./agency.js"
+    },
+    "./appointments": {
+      "types": "./appointments.d.ts",
+      "default": "./appointments.js"
+    },
+    "./native-react": {
+      "types": "./native-react.d.ts",
+      "default": "./native-react.js"
+    },
+    "./native-visitor": {
+      "types": "./native-visitor.d.ts",
+      "default": "./native-visitor.js"
+    },
+    "./native-embed.js": "./native-embed.js",
+    "./embed.js": "./embed.js"
+  },
+  "bin": {
+    "niwa": "./cli.js"
+  },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "react": ">=18",
+    "zod": "^4.6.7"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.21",
+    "parse5": "8.1.1"
+  },
+  "bugs": {
+    "url": "https://github.com/xDeathscythe/niwa-sdk/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xDeathscythe/niwa-sdk.git",
+    "directory": "sdk"
+  }
+}

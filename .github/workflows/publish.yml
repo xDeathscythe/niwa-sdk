@@ -1,0 +1,24 @@
+# Publishes sdk/ from a version tag. npm trusts this workflow by repository and file name, so there is no token.
+name: Publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install --ignore-scripts
+      - run: node -e "if ('v' + require('./package.json').version !== process.env.GITHUB_REF_NAME) throw Error('The tag and the package version differ.')"
+      - run: npm test
+      - run: npm publish
