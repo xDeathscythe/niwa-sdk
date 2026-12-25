@@ -5,7 +5,7 @@ description: Add the Niwa assistant to an existing website, check a project inst
 
 ## Check the current SDK
 
-Use get_sdk_release for the selected framework. For a download, calculate SHA-256 locally and compare it with check_sdk_archive using only the digest and version. Never upload source code, a site archive or account information to these tools. If a version or digest differs, stop and obtain the current archive before installing.
+Use get_sdk_release for the selected framework. For a download, calculate SHA-256 locally and compare it with check_sdk_archive using only the digest and version. The digest belongs to the Hub archive, so do not compare it with a package installed from npm, whose version can be one release behind. Never upload source code, a site archive or account information to these tools. If a version or digest differs, stop and obtain the current archive before installing.
 
 ## Choose the surface
 
@@ -17,7 +17,7 @@ For a builder with no local project, copy the owner's script from Install in Niw
 
 ## Preview a project
 
-Use Node 24 in a trusted project. Check an existing installation or download the public niwa-ai archive from the Hub. Verify its filename, version and SHA-256 against the authenticated Install page before opening it. Stop if the digest is missing or differs. Install a matching archive with `npm install ./niwa-ai-VERSION.tgz --ignore-scripts --no-audit` using its actual filename. Run only the CLI from that installation.
+Use Node 24 in a trusted project. Check for an existing installation first. Install the package with `npm install niwa-ai`. If the owner wants a file checked against a published digest, download the public niwa-ai archive from the Hub instead. Verify its filename, version and SHA-256 against the authenticated Install page before opening it. Stop if the digest is missing or differs. Install a matching archive with `npm install ./niwa-ai-VERSION.tgz --ignore-scripts --no-audit` using its actual filename. Run only the CLI from that installation.
 
 Replace STORE_ID and HUB_ORIGIN with public values. The workspace origin must be HTTPS on a public website. The installer supports Next.js App Router, TanStack Start, Vite, simple HTML, SvelteKit and Create React App.
 

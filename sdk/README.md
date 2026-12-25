@@ -4,7 +4,11 @@ Add the Niwa sales assistant, catalog, checkout and booking to an existing site,
 
 ## Install
 
-Download the archive and the matching **Verify and install SDK** command from **MCP** or **Install & billing** in the workspace. The command compares the file's SHA-256 with the digest of that release and stops on a difference.
+```sh
+npm install niwa-ai
+```
+
+To verify a file yourself, download the archive and the matching **Verify and install SDK** command from **MCP** or **Install & billing** in the workspace. The command compares the file's SHA-256 with the digest of that release and stops on a difference.
 
 Then run the installer from the project root with Node 24:
 
