@@ -67,14 +67,17 @@ export interface WidgetPreferences {
   avatar?: string; labelColor?: string; placeholderColor?: string; center?: boolean; full?: boolean; lang?: string
   arrowColor?: string; sizes?: Partial<Record<'desktop'|'tablet'|'phone', WidgetSize>>
   handoff?: boolean
-  voice?: {enabled:true;local:boolean;realtime?:true;maxSeconds:number}
+  voice?: {enabled:true;local:boolean;realtime?:true;fish?:true;maxSeconds:number}
   recovery?: {channels:Array<'email'|'whatsapp'>} & ({localOnly:true}|{localOnly:false;testId:string})
   leadForm?: LeadSettings
   attention?: Record<string,unknown>
   leave?: Record<string,unknown>
 }
 export interface Handoff {human:boolean; waiting:boolean; replies:Array<{id:number;text:string}>; cursor:number}
-export interface VoiceCall {callId:string; expiresAt:string; maxSeconds:number; sdp?:string}
+export interface VoiceCall {callId:string; expiresAt:string; maxSeconds:number; sdp?:string; setup?:VoiceSetup}
+/** What a browser needs to open Fish Audio's socket: a one-time token and the start of the session. */
+export interface VoiceSetup {url:string;token:string;session:Record<string,unknown>;greeting:string}
+export interface VoiceCommand {n:number;do:'result'|'say'|'note'|'typed';id?:string;text:string}
 export interface VoiceTurn {
   text:string; language:string; reply?:string; products?:Product[]; audio?:string
   human?:boolean; leadForm?:boolean
@@ -130,9 +133,9 @@ export interface NiwaApi {
   product(id:string): Promise<Product>
   topic(index:number): Promise<{reply:string;page?:string;products:Product[]}>
   chat(message:string, productId?:string, turn?:ChatTurn): Promise<ChatReply>
-  voiceStart(input:{mode:'call'|'dictate';locale:string;consent:true;sdp?:string;productId?:string}):Promise<VoiceCall>
+  voiceStart(input:{mode:'call'|'dictate';locale:string;consent:true;sdp?:string;origin?:string;productId?:string}):Promise<VoiceCall>
   voiceTurn(input:{callId:string;pcm:string;productId?:string;signal?:AbortSignal}):Promise<VoiceTurn>
-  voicePing(callId:string,signal?:AbortSignal,after?:number):Promise<{active:true;events?:Array<{seq:number;role?:'user'|'assistant';text?:string;products?:Product[];leadForm?:boolean}>}>
+  voicePing(callId:string,signal?:AbortSignal,after?:number,reports?:Array<Record<string,unknown>>):Promise<{active:true;commands?:VoiceCommand[];events?:Array<{seq:number;role?:'user'|'assistant';text?:string;products?:Product[];leadForm?:boolean}>}>
   voiceEnd(callId:string):Promise<{ended:true}>
   handoff(after?:number): Promise<Handoff>
   replies(after?:number): Promise<Handoff>

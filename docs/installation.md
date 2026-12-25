@@ -64,7 +64,7 @@ Add `--service SERVICE_ID` for a site that mainly takes appointments and `--mcp 
 If the site sends a content security policy, add the Hub and the hosts of your product pictures. Inline styles are not needed in current browsers. Voice also needs `blob:` in `script-src`.
 
 ```
-script-src https://hub.niwachat.com; connect-src https://hub.niwachat.com; img-src https://hub.niwachat.com data: https://IMAGE_HOST; font-src https://hub.niwachat.com; media-src https://hub.niwachat.com
+script-src https://hub.niwachat.com; connect-src https://hub.niwachat.com; img-src https://hub.niwachat.com data: https://IMAGE_HOST; font-src https://hub.niwachat.com; media-src https://hub.niwachat.com; frame-src 'self' https://hub.niwachat.com
 ```
 
 A single-page site calls `widget.setProduct(id)` when the route shows another product. `widget.destroy(true)` keeps the conversation if the same store mounts again at once. The React component does both.

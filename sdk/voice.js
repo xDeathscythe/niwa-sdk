@@ -1,5 +1,6 @@
 import {languagePicker} from './voice-language.js'
 import {createVoicePeer} from './voice-peer.js'
+import {createVoiceSocket} from './voice-fish.js'
 import {createVoiceAudio} from './voice-audio.js'
 
 const microphone = '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>'
@@ -46,7 +47,7 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
   let current, config, staff = false
 
   function available() {
-    return config?.enabled === true && (config.local === true || config.realtime === true) && !staff
+    return config?.enabled === true && (config.local === true || config.realtime === true || config.fish === true) && !staff
   }
   function entries() {
     call.hidden = !!current || !available()
@@ -126,13 +127,13 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
   function offer(mode) {
     if (current || !available() || panel.hidden || panel.hasAttribute('aria-busy')) return
     const t = labels()
-    current = {mode,realtime:mode==='call' && config.realtime===true,abort:new AbortController(),revision:0,muted:false}
+    current = {mode,realtime:mode==='call' && (config.realtime===true || config.fish===true),fish:config.fish===true,abort:new AbortController(),revision:0,muted:false}
     entries()
     bar.hidden = actions.hidden = message.hidden = false
     status.textContent = mode === 'call' ? t.voiceCall + ' · ' + elapsed(Math.min(180,config.maxSeconds)) : t.voiceDictate
     languagePicker(language,locale(),t.voiceAuto,t.voiceLanguage)
     actions.before(language)
-    message.textContent = current.realtime ? t.realtimeConsent : mode === 'call' ? t.voiceConsent : t.dictateConsent
+    message.textContent = current.realtime ? current.fish ? t.realtimeConsent.replace('OpenAI','Fish Audio') : t.realtimeConsent : mode === 'call' ? t.voiceConsent : t.dictateConsent
     agree.textContent = t.yes
     decline.textContent = t.no
     actions.replaceChildren(decline,agree)
@@ -143,7 +144,7 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
     if (!event.isTrusted || !session || session.started || !valid(session)) return
     session.started = true
     const t = labels()
-    if (!navigator.mediaDevices?.getUserMedia || (session.realtime ? !window.RTCPeerConnection : !window.AudioContext || !window.AudioWorkletNode)) return finish(t.voiceMicFailed)
+    if (!navigator.mediaDevices?.getUserMedia || (session.realtime && !session.fish ? !window.RTCPeerConnection : !window.AudioContext || !window.AudioWorkletNode)) return finish(t.voiceMicFailed)
     language.remove()
     message.hidden = true
     meter.value = 0
@@ -156,12 +157,14 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
     try {
       let sdp
       if(session.realtime){
-        session.audio=createVoicePeer(()=>{if(current===session)finish(t.voiceFailed)})
-        sdp=await session.audio.offer()
+        const lost=()=>{if(current===session)finish(t.voiceFailed)}
+        session.audio=session.fish?createVoiceSocket(lost):createVoicePeer(lost)
+        if(session.fish)await session.audio.capture()
+        else sdp=await session.audio.offer()
         if(!valid(session))return
         session.productId=selected()
       }
-      const started = await api.voiceStart({locale:language.value,mode:session.mode,consent:true,sdp,productId:session.productId})
+      const started = await api.voiceStart({locale:language.value,mode:session.mode,consent:true,sdp,...(session.fish && {origin:location.origin}),productId:session.productId})
       if (!valid(session)) {
         void api.voiceEnd(started.callId).catch(() => {})
         return
@@ -182,8 +185,9 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
         if (!valid(session) || session.pinging) return
         session.pinging = true
         try {
-          const state=await api.voicePing(session.id,session.abort.signal,session.realtime ? session.after || 0 : undefined)
+          const state=await api.voicePing(session.id,session.abort.signal,session.realtime ? session.after || 0 : undefined,session.fish ? session.audio.reports() : undefined)
           if(!valid(session))return
+          if(session.fish)session.audio.carry(state.commands)
           for(const item of state.events || []){
             session.after=item.seq
             receive(item.role==='user'?{text:item.text}:item.role==='assistant'?{reply:item.text}:item,session.productId)
@@ -192,10 +196,10 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
         } catch {
           if (current === session) finish(t.voiceFailed)
         } finally { session.pinging = false }
-      },session.realtime?2000:15000)
+      },session.fish?700:session.realtime?2000:15000)
       if(session.realtime){
         pollStaff()
-        await session.audio.answer(started.sdp)
+        await session.audio.answer(session.fish?started.setup:started.sdp)
       }else{
         session.audio = createVoiceAudio({
           onSpeech:() => { if (valid(session)) session.productId = selected() },

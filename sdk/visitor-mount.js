@@ -5,6 +5,7 @@ import {captureCheck} from './check.js'
 import {captureCartLink,takeCartLink} from './recovery-link.js'
 import {languageTag} from './language-tag.js'
 import {styleSheet} from './style-sheet.js'
+import {ownerDock} from './site-dock.js'
 
 // One visitor chat for every installation: a shop, an appointment page or an agency with its own backend.
 // This file draws the launcher. `load` brings the chat when the visitor opens it, or earlier while the browser is idle.
@@ -130,6 +131,8 @@ export function mountVisitor(settings,load) {
   }
   signal.addEventListener('abort',()=>waiting.abort(),{once:true})
   const ready=start().catch(cleanup).then(data=>{started=true;return data})
+  const hub=shop?settings.base:options.workspaceBase
+  if(hub)void ready.then(()=>ownerDock({base:hub,store}))
   return {ready,open,openBooking,destroy,close(){chat?.close()},
     /** The product on the page after a client-side route change. The next opening starts with it. */
     setProduct(id){workspace?.show(id);chat?.renew()}}

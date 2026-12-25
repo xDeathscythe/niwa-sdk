@@ -57,3 +57,7 @@ Mark the parts a business owner changes often: main headings, short texts, butto
 - Never print these values as raw HTML.
 
 The owner's requests for parts without a slot arrive as change requests with the exact old and new text. When the owner MCP is connected, take the request, make the change, add the suggested slot name and report it as done.
+
+## ChatGPT plan
+
+If the owner wants Niwa to answer with their ChatGPT plan, the command and its one-time code come from their workspace, Settings, AI connection. They sign in themselves in the browser. Never open, print, copy or commit `chatgpt.json` or its contents. To move it to a server, let the owner copy the file over SSH and run one copy of the program only.

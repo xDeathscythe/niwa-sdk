@@ -30,6 +30,25 @@ Always use that path. The package installs a command called `niwa`, and `npx niw
 
 The installer reads source without running it, refuses paths outside the project and keeps a customized Niwa installation as it is. See the [installation guide](https://hub.niwachat.com/sdk/install.md) for site builders, the marketplace listing and removal.
 
+## Use a ChatGPT plan
+
+Niwa can answer with the store owner's own ChatGPT plan. The command comes from **Settings, AI connection** in the workspace, with a one-time code:
+
+```sh
+npx niwa-ai chatgpt --code CODE
+```
+
+The program signs in to ChatGPT in the browser, keeps the sign-in in a file that only this user can read, and sends Niwa's requests to OpenAI while it runs. Start it again with `npx niwa-ai chatgpt`, end the sign-in with `--sign-out`. `--help` lists the rest.
+
+It can also run inside a Node.js server that stays up:
+
+```js
+import {startChatGPT} from 'niwa-ai/chatgpt'
+const niwa=startChatGPT({file:'/srv/niwa/chatgpt.json'})   // {stop, done}
+```
+
+It sends two requests only, `POST /v1/responses` and `GET /v1/models` at `api.openai.com`, and refuses anything else that Niwa might ask for. The [guide](https://hub.niwachat.com/sdk/chatgpt.md) explains how to move the sign-in to a server.
+
 ## Start a new website
 
 `create` writes a complete site with content in Sanity, languages, search data, redirects, a contact form, Markdown for agents, coding rules and skills. Niwa is part of it.
@@ -78,8 +97,10 @@ widget.destroy()           // remove the chat
 With a content security policy, add the Hub to these directives. The chat needs no inline styles in current browsers, and the last source is where your product pictures are:
 
 ```
-script-src https://hub.niwachat.com; connect-src https://hub.niwachat.com; img-src https://hub.niwachat.com data: https://IMAGE_HOST; font-src https://hub.niwachat.com; media-src https://hub.niwachat.com
+script-src https://hub.niwachat.com; connect-src https://hub.niwachat.com; img-src https://hub.niwachat.com data: https://IMAGE_HOST; font-src https://hub.niwachat.com; media-src https://hub.niwachat.com; frame-src 'self' https://hub.niwachat.com
 ```
+
+`frame-src` is for the owner's chat beside the website; `'self'` in it shows the website in its real narrower width.
 
 With the npm package the files come from your own site, so `script-src` and `font-src` need `'self'` there. Voice also needs `blob:` in `script-src`. `require-trusted-types-for 'script'` is not supported.
 
@@ -94,6 +115,7 @@ In React, inline `cart`, `onBook`, `labels` and `measurement` are safe: the chat
 | `niwa-ai/native-react`, `/native-visitor` | The chat for one service |
 | `niwa-ai/content`, `/site-content` | Published articles, and texts, links and images the owner edits from chat |
 | `niwa-ai/server` | Catalog and chat with a server key |
+| `niwa-ai/chatgpt` | `startChatGPT` for a Node.js server that answers with the owner's ChatGPT plan |
 | `niwa-ai/owner-link` | Sign-in link for the owner, created by your backend |
 | `niwa-ai/agency`, `/appointments` | Site-owned topics and scheduling handlers |
 
@@ -115,13 +137,15 @@ The call control appears when the merchant enables voice and the store advertise
 
 Both controls ask permission before capture. **Dictate a message** transcribes one utterance and appends it to the editable draft. The shopper sends it manually. **Call Niwa** sends each spoken question into the current chat and shows the transcript and product suggestions there. Mute releases the microphone. Unmute requests it again. The timer respects the store's limit, up to three minutes. Leaving the widget, hiding the page, switching to staff, opening a form or entering checkout ends the call.
 
-Only the selected offer ID travels with a question. Voice does not add items, book appointments or approve orders. Offline speech goes to the store's Niwa server for transcription. Realtime audio streams to OpenAI with the caller’s consent. If no WAV is supplied, the client can use a matching local browser voice. The written reply remains available without audio.
+Only the selected offer ID travels with a question. Voice does not add items, book appointments or approve orders. Offline speech goes to the store's Niwa server for transcription. Realtime audio streams to OpenAI, or to Fish Audio when the merchant chose it, with the caller’s consent. If no WAV is supplied, the client can use a matching local browser voice. The written reply remains available without audio.
 
 Select a spoken language for short questions, or leave automatic recognition on. The choice applies to the call or dictation session. Custom interfaces pass `auto` or a language tag as `locale`. The recognition model can make mistakes. Confirm the exact selection and price in the interface.
 
 While the widget is visible and a voice session is active, the client checks permission every 15 seconds in local mode and every two seconds during a Realtime call via `api.voicePing(callId)`. It waits for any pending check before sending another. If the check fails or the page becomes hidden, the client ends the session and releases the microphone. Custom interfaces should follow the same behavior.
 
 For Realtime calls, check `widget.voice.realtime`, disclose microphone streaming to OpenAI and obtain consent before opening a WebRTC audio peer. Include its offer SDP in `voiceStart`, then apply the returned SDP answer. Use `voicePing(callId, signal, after)` to read call events after the last sequence number. Use local dictation only when `widget.voice.local` is true.
+
+`widget.voice.fish` announces calls over Fish Audio. Send `origin: location.origin` instead of an SDP offer. The answer holds `setup` with a one-time token. `createVoiceSocket` in `voice-fish.js` opens the socket with it: pass its `reports()` as the fourth argument of `voicePing` and give the returned `commands` to `carry()`. A content security policy then needs `wss://api.fish.audio` in `connect-src`.
 
 For a custom local interface, keep the same client instance throughout. Call `api.voiceStart({locale,mode,consent:true})` after permission, with mode `call` or `dictate`. Send one utterance per `api.voiceTurn({callId,pcm,productId,signal})`. PCM must be standard base64 of mono 16-bit signed little-endian audio at 16 kHz, lasting 0.3 to 20 seconds. The client generates a new turn ID. Wait for each response and finish playback before resuming capture. An empty transcript means the shopper can try again. Release microphone tracks and call `api.voiceEnd(callId)` on every exit.
 

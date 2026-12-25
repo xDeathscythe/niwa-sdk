@@ -1,6 +1,6 @@
 # Storefront examples
 
-Use Node 24 and the local Niwa server. Pick one folder and copy it to a new project. Put the packed `niwa-ai-0.1.84.tgz` directly beside that project's `package.json`. When working from the SDK source, run `npm ci` and `npm pack` in the client directory first. Both examples read only the public store ID and Niwa server origin.
+Use Node 24 and the local Niwa server. Pick one folder and copy it to a new project. Put the packed `niwa-ai-0.1.91.tgz` directly beside that project's `package.json`. When working from the SDK source, run `npm ci` and `npm pack` in the client directory first. Both examples read only the public store ID and Niwa server origin.
 
 | Project | Public settings | Storefront |
 | --- | --- | --- |

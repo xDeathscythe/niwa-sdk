@@ -93,17 +93,17 @@ export function createNiwa(options,visible=()=>true) {
       ? sendChat(root+'/chat',{message,session,productId,client:turn.client},turn)
       : request('/chat', {message, session, productId}),
     get session() { return session },
-    voiceStart: ({locale,mode,consent,sdp,productId}) => {
+    voiceStart: ({locale,mode,consent,sdp,origin,productId}) => {
       if (consent !== true || !['call','dictate'].includes(mode)) throw new TypeError('Choose a voice mode and obtain permission')
-      return request('/voice-start',{session,locale,mode,consent,...(sdp && {sdp,productId})})
+      return request('/voice-start',{session,locale,mode,consent,...(sdp && {sdp}),...(origin && {origin}),...((sdp || origin) && {productId})})
     },
     voiceTurn: ({callId,pcm,productId,signal}) => {
       if (typeof callId !== 'string' || !callId || typeof pcm !== 'string' || pcm.length < 12800 || pcm.length > 853336)
         throw new TypeError('Invalid voice input')
       return request('/voice-turn',{session,callId,turnId:crypto.randomUUID(),pcm,productId},signal)
     },
-    voicePing: async (callId,signal,after) => {
-      const result = await request('/voice-ping',{session,callId,after},signal)
+    voicePing: async (callId,signal,after,reports) => {
+      const result = await request('/voice-ping',{session,callId,after,...(reports?.length && {reports})},signal)
       if (result.active !== true) throw new Error('Voice session inactive')
       return result
     },

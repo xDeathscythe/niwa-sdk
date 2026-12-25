@@ -2,7 +2,7 @@ import {endpoint} from './api.js'
 
 // Only an explicit check from the owner dashboard gets a receipt. Do not store the
 // fragment in a cookie or send page contents, visit IDs or the address back to Niwa.
-export const version='0.1.88'
+export const version='0.1.91'
 let pending
 export function captureCheck(){
   if(window.top!==window || !location.hash.startsWith('#niwa_check='))return

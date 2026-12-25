@@ -6,6 +6,7 @@ import {commit} from './install-files.js'
 
 async function run(){
   if(process.argv[2]==='create')return (await import('./create.js')).run(process.argv.slice(3))
+  if(process.argv[2]==='chatgpt')return (await import('./chatgpt.js')).run(process.argv.slice(3))
   const {values:flags,tokens}=parseArgs({tokens:true,options:{
     store:{type:'string'},base:{type:'string',default:'http://127.0.0.1:4317'},
     discovery:{type:'string'},site:{type:'string'},app:{type:'string'},
@@ -15,6 +16,7 @@ async function run(){
   }})
   if(flags.help || !flags.store){
     console.log((await import('./create.js')).usage)
+    console.log('niwa chatgpt --help   (use your ChatGPT plan in Niwa)')
     console.log('niwa --store ID [--base ORIGIN] [--app auto|next|tanstack|vite|html|sveltekit|cra | --html FILE] [--service ID] [--mcp cursor|codex|claude|copilot|json] [--discovery PUBLIC_DIR] [--site STOREFRONT_ORIGIN] [--check | --remove] [--write]')
     console.log('niwa --install-mcp --store ID --base ORIGIN --app auto [--service ID] [--mcp CLIENT] [--allow-write]')
     console.log('niwa --store ID --site HTTPS_ORIGIN --snapshot PUBLIC_DIR (--preview-dist BUILD_DIR [--page /path ...] | --remove) [--check | --write --approve-snapshot REVIEW_ID]')

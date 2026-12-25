@@ -1,6 +1,6 @@
 {
   "name": "niwa-ai",
-  "version": "0.1.88",
+  "version": "0.1.91",
   "type": "module",
   "description": "Connect a storefront to Niwa's sales assistant, product catalog, checkout and booking tools.",
   "keywords": [
@@ -80,6 +80,10 @@
     "./native-visitor": {
       "types": "./native-visitor.d.ts",
       "default": "./native-visitor.js"
+    },
+    "./chatgpt": {
+      "types": "./chatgpt.d.ts",
+      "node": "./chatgpt.js"
     },
     "./native-embed.js": "./native-embed.js",
     "./embed.js": "./embed.js"
