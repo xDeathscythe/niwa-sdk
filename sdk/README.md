@@ -151,7 +151,7 @@ For a custom local interface, keep the same client instance throughout. Call `ap
 
 ### Staff replies
 
-When the merchant enables handoff, shoppers can choose **Talk to a person**. After the first message or request, the visible widget checks for staff replies every three seconds. Closing the panel or hiding the tab pauses checks. Reopening the panel resumes the conversation on that page. Staff replies appear in the conversation log and are announced to screen readers. The storefront API offers `handoff()` and `replies(after)` on the same client instance. Keep the numeric cursor from the last reply to request the next batch.
+When the merchant enables handoff, shoppers can choose **Talk to a person**. The owner is told in the private Telegram or WhatsApp chat connected to the workspace, and by email through the store's own mailbox. After the first message or request, the visible widget checks for staff replies every three seconds. Closing the panel or hiding the tab pauses checks. Reopening the panel resumes the conversation on that page. Staff replies appear in the conversation log and are announced to screen readers. The storefront API offers `handoff()` and `replies(after)` on the same client instance. Keep the numeric cursor from the last reply to request the next batch.
 
 ### Merchant forms
 

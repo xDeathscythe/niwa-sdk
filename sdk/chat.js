@@ -8,6 +8,7 @@ import {nativeLead} from './native-lead.js'
 import {mountScheduler} from './native-scheduler.js'
 import {priceLabel} from './api.js'
 import {offerName} from './offers.js'
+import {visitorPage} from './visitor-page.js'
 import {el,panels} from './chat-panel.js'
 import {shopCards,cost} from './chat-cards.js'
 import {chatCart} from './chat-cart.js'
@@ -77,6 +78,15 @@ export function startChat(context){
   const handoff=!checking && workspace?.widget.handoff?t.handoff:''
   const services=()=>workspace.catalog.products.filter(p=>p.kind==='service' && p.source==='native' && p.stock>0)
   let native,live,voice,calendar,notices,turn,topic,drafts=[],stopPage,selected
+  let selectionPage=location.href
+  function select(id){
+    selected=id
+    selectionPage=location.href
+  }
+  function subject(){
+    if(!workspace)return {client:{}}
+    return visitorPage(workspace.catalog,workspace.widget,location.href,selectionPage===location.href?selected:undefined)
+  }
   // One calendar per service of a shop. A time held for payment is still there when the visitor comes back to it.
   const calendars=new Map()
   const alive=()=>!signal.aborted && host.isConnected
@@ -171,7 +181,7 @@ export function startChat(context){
     // The view fills in its options a moment later. The address already names the exact offer.
     setTimeout(()=>{
       if(subject && subject!==selected)track('product_view',subject)
-      selected=subject
+      select(subject)
     },0)
   }
 
@@ -214,7 +224,7 @@ export function startChat(context){
       return void grid(list)
     }
     closeProduct()
-    selected=offer.id
+    select(offer.id)
     if(!calendars.has(offer.id))calendars.set(offer.id,mountScheduler({host,base:location.origin,store:options.store,locale,native,config,
       options:{...options,booked:slot=>{
         calendars.get(offer.id)()
@@ -281,6 +291,7 @@ export function startChat(context){
     stay()
     voice?.stop()
     const current=turn=new AbortController(),service=shop?undefined:agency.bookingService
+    const page=subject()
     try{
       // The site's cart may hold things Niwa does not sell, and it may fail. Neither stops the question:
       // the Hub gets the lines it knows, or no cart at all, which means unknown.
@@ -293,7 +304,7 @@ export function startChat(context){
       const sold=new Set(workspace.catalog.products.map(p=>p.id))
       const buys=shop?!data.widget.catalog:!!own
       const can=[...(buys?[own?'site_cart':'cart']:[]),'page',...(shop?services().length:service)?['booking']:[],'notify']
-      return await workspace.api.chat(message,shop?selected:undefined,{signal:current.signal,client:{can,...(service && {service}),
+      return await workspace.api.chat(message,shop?page.productId:undefined,{signal:current.signal,client:{can,...page.client,...(service && {service}),
         ...(lines && {cart:lines.filter(line=>sold.has(line.productId)).slice(0,50).map(({productId,quantity})=>({productId,quantity}))})},
         onPreview:frame=>{if(turn===current && alive())preview(frame)}})
     }catch(error){
@@ -525,7 +536,7 @@ export function startChat(context){
     if(tile||focus)setTimeout(()=>{
       const exact=shopfront.chosen()?.id
       if(exact && exact!==selected)track('product_view',exact)
-      if(shopfront.current())selected=exact
+      if(shopfront.current())select(exact)
     },0)
     if(!event.target.closest('.niwa-product-focus__action--primary'))return
     const open=shopfront.current(),[first]=open?.group??[],exact=shopfront.chosen()
@@ -547,7 +558,7 @@ export function startChat(context){
 
   if(shop){
     voice=visitorVoice({api:workspace.api,host,input,panels:cards,t,locale,settings:workspace.widget.voice,isOpen,
-      busy:()=>native.ChatClient.isSending(),selected:()=>selected,pollStaff:()=>live?.sent(),
+      busy:()=>native.ChatClient.isSending(),selected:()=>subject().productId,pollStaff:()=>live?.sent(),
       receive(result){
         if(result.text?.trim())say(result.text,'user')
         if(result.human)return live?.sent(true)
@@ -636,7 +647,7 @@ export function startChat(context){
   return {
     open,close(){native.MorphController.close()},
     keep,
-    renew(){if(!isOpen())visited=false},
+    renew(){select(workspace?.landing);if(!isOpen())visited=false},
     openBooking:id=>{notices?.stop();return run(()=>book(id,!shop))},
     async restore(token){
       if(!shop)return
