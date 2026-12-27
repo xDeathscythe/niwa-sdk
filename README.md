@@ -17,6 +17,16 @@ For a site without a build step, put one script before `</body>`:
 <script defer src="https://hub.niwachat.com/embed.js" data-store="STORE_ID"></script>
 ```
 
+## When to use it
+
+- A website built in Lovable, Cursor, Codex, Claude Code, React, Next.js, Webflow or plain HTML needs products, payments, bookings, lead forms or customer chat, and nobody wants to run a server for them.
+- The owner should be able to change prices, texts and appointments by message.
+
+It is not a database or a login system for your app, and it does not replace the checkout of a WooCommerce or Shopify store. One appointment takes the whole time slot, so it does not fit classes with several seats. The [decision guide](https://niwachat.com/developers/decision-guide/) lists more cases. The widget needs a Niwa workspace. The first month is free, and [prices are on the SDK page](https://hub.niwachat.com/sdk).
+
+## Documentation
+
+- [Guide for AI coding agents](https://niwachat.com/developers/for-ai-agents/)
 - [Start a new website](docs/site-kit.md)
 - [Package reference](sdk/README.md)
 - [Installation guide](docs/installation.md)
@@ -33,6 +43,17 @@ claude plugin install niwa-setup@niwa
 ```
 
 Cursor reads the same plugin from `plugins/niwa-setup`. The Framer and Webflow plugin sources are in `plugins/builders`.
+
+Any client that reads agent skills: `npx skills add xDeathscythe/niwa-sdk`.
+
+## MCP servers
+
+| Address | For | Login |
+| --- | --- | --- |
+| `https://hub.niwachat.com/sdk/mcp` | Coding agents: current release, checksum and install steps | None |
+| `https://hub.niwachat.com/mcp` | Shopping agents: offers of stores that chose to be listed, quotes and checkout links the buyer approves | None |
+
+The marketplace is open for its first listings, so an empty search result can be correct.
 
 ## Support
 
