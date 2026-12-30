@@ -1,5 +1,8 @@
 export interface VisitorOptions {
   base:string; store:string; locale?:string
+  target?:string
+  /** Set false to disable same-tab chat continuity. */
+  sessionStorage?:boolean
   /** Trusted Niwa SDK origin for a native booking service. */
   bookingBase?:string
   /** Connect the merchant's registered workspace for settings, text, staff and appointments. */

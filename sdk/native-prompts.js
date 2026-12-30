@@ -1,6 +1,7 @@
 import {prompts} from './engagement.js'
 import {labels} from './labels.js'
 import {styleSheet} from './style-sheet.js'
+import {visitorPage} from './visitor-page.js'
 
 const make=tag=>document.createElement(tag)
 
@@ -57,8 +58,8 @@ export function bubble({host,hint,content,signal}){
 
 // The booking widget uses the original Niwa bubble styles and launcher. The shared
 // prompt engine owns timing, page rules, cooldown and opt-in event reporting.
-export function nativePrompts({host,native,workspace,locale,options,service,signal,copy}){
-  if(!workspace || workspace.checking)return
+export function nativePrompts({host,native,workspace,locale,options,service,signal,copy,discount}){
+  if(!workspace || workspace.checking && !workspace.preview)return
   const prefs=workspace.presentation
   if(!prefs.attention?.enabled && !prefs.leave?.enabled)return
   const panel=host.querySelector('.niwa-morph,.niwa-center')
@@ -83,10 +84,12 @@ export function nativePrompts({host,native,workspace,locale,options,service,sign
     current=undefined
     if(!workspace.toolsVisible())return
     const selected=new URLSearchParams(location.search).get('niwa_offer')
-    const product=workspace.shop?workspace.catalog.products.find(p=>p.id===workspace.landing):
+    const selectedId=workspace.landing||visitorPage(workspace.catalog,workspace.widget,location.href).productId
+    const product=workspace.shop?workspace.catalog.products.find(p=>p.id===selectedId):
       selected===service?workspace.catalog.products.find(p=>p.id===service && p.kind==='service'):null
     current=prompts({root:host,launch:panel,el:make,base:options.workspaceBase,store:options.store,
-      labels:()=>copy,present,track:workspace.api.track,
+      labels:()=>copy,present,track:workspace.api.track,discount,
+      productPrompt:productId=>workspace.api.productPrompt(productId,locale),
       canShow:()=>workspace.toolsVisible() && !native.MorphController.isOpen() &&
         !host.querySelector('[data-niwa-lead],[data-niwa-ask]') && !document.querySelector('.niwa-booking-overlay') && !!panel.getClientRects().length,
       open:draft=>{
@@ -97,7 +100,7 @@ export function nativePrompts({host,native,workspace,locale,options,service,sign
           input.dispatchEvent(new Event('input',{bubbles:true}))
         }
       }})
-    current.start(prefs,product)
+    current.start(prefs,product,workspace.catalog.commerce?.categories)
   }
   window.addEventListener('niwa:morph:open',e=>{if(e.detail?.id!==panel.id)return
     // A shop may still remind the visitor of the cart after the chat closes.

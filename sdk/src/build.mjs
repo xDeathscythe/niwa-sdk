@@ -15,8 +15,6 @@ await build({...shared,entryPoints:['chat.js'],outfile:out+'/niwa-chat.js',forma
 // The launcher names the exact chat it was built with, so a browser may keep that file for a year.
 const digest=createHash('sha256').update(readFileSync(out+'/niwa-chat.js')).digest('hex').slice(0,12)
 const NIWA_CHAT=JSON.stringify('/niwa-chat.js?v='+digest)
-await Promise.all([
-  // A classic script has no import.meta. Its own address is known while it runs.
-  build({...shared,entryPoints:['src/embed.js'],outfile:out+'/embed.js',define:{NIWA_CHAT,'import.meta.url':'scriptUrl'},inject:['src/self.js']}),
-  build({...shared,entryPoints:['src/native-embed.js'],outfile:out+'/native-embed.js',format:'esm',define:{NIWA_CHAT}})
-])
+// A classic script has no import.meta. Its own address is known while it runs.
+await build({...shared,entryPoints:['src/embed.js'],outfile:out+'/embed.js',define:{NIWA_CHAT,'import.meta.url':'scriptUrl'},inject:['src/self.js']})
+await build({...shared,entryPoints:['src/native-embed.js'],outfile:out+'/native-embed.js',format:'esm',define:{NIWA_CHAT}})

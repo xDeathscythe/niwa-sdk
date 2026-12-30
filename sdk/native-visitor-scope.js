@@ -24,18 +24,21 @@ function helpers(time,trusted){
   }}
 }
 
-function memory() {
+function memory(changed) {
   const data = new Map()
   return {
     getItem:key => data.get(key) ?? null,
-    setItem:(key,value) => data.set(key,String(value)),
+    setItem(key,value) {
+      data.set(key,String(value))
+      if(key==='niwa_ai_last_activity')changed?.()
+    },
     removeItem:key => data.delete(key)
   }
 }
 
 // The Shopify adapter installs its own fetch and beacon handlers. Keep those, the session
 // cookie and the chat history entirely local to this mount. Only the SDK calls the network.
-export function startVisitor(config,fetch,signal,trusted=()=>false) {
+export function startVisitor(config,fetch,signal,trusted=()=>false,changed) {
   function scoped(source,overrides={}) {
     if (!source) return source
     overrides.addEventListener = (type,listener,options) => source.addEventListener(type,listener,
@@ -55,7 +58,7 @@ export function startVisitor(config,fetch,signal,trusted=()=>false) {
     }
   }
   const scope = {
-    fetch,sessionStorage:memory(),localStorage:memory(),
+    fetch,sessionStorage:memory(),localStorage:memory(changed),
     document:scoped(document,{cookie:'',body:scoped(document.body),readyState:'complete'}),
     navigator:{language:navigator.language,clipboard:navigator.clipboard},
     MutationObserver:observe(window.MutationObserver),ResizeObserver:observe(window.ResizeObserver),

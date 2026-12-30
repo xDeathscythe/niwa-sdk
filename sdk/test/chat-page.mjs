@@ -23,7 +23,10 @@ export async function closeProduct(w){
 export async function choose(w,...values){
   await w.locator('.niwa-product-focus__action[data-product-action=options]:visible').click()
   for(const value of values)await w.locator('.niwa-product-option:visible',{hasText:value}).click()
-  await w.locator('.niwa-product-panel--options .niwa-product-panel__back:visible').click()
+  // A complete variant closes the panel itself. Its back button stays in the DOM while it collapses.
+  const panel=w.locator('.niwa-product-focus.is-visible .niwa-product-panel--options:not([inert])')
+  if(await panel.count())await panel.locator('.niwa-product-panel__back').click()
+  await panel.waitFor({state:'detached'})
 }
 export async function send(w,text){
   await w.locator('textarea').fill(text)

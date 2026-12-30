@@ -79,6 +79,8 @@ Any page, once before `</body>`:
 <script defer src="https://hub.niwachat.com/embed.js" data-store="STORE_ID"></script>
 ```
 
+To keep the chat open inside the page, add `<div id="store-chat"></div>` where it belongs and set `data-target="#store-chat"` on the script. In JavaScript or React, pass `target: '#store-chat'`. The selector must match an element on the page. If it is missing, no chat appears.
+
 On a site that mainly takes appointments, name the service: `NiwaAppointments` from `niwa-ai/native-react` with `workspaceBase`, `store` and `serviceId`, or the `native-embed.js` module with `data-service`. It is the same chat.
 
 ```js
@@ -141,7 +143,9 @@ The call control appears when the merchant enables voice and the store advertise
 
 Both controls ask permission before capture. **Dictate a message** transcribes one utterance and appends it to the editable draft. The shopper sends it manually. **Call Niwa** sends each spoken question into the current chat and shows the transcript and product suggestions there. Mute releases the microphone. Unmute requests it again. The timer respects the store's limit, up to three minutes. Leaving the widget, hiding the page, switching to staff, opening a form or entering checkout ends the call.
 
-Only the selected offer ID travels with a question. Voice does not add items, book appointments or approve orders. Offline speech goes to the store's Niwa server for transcription. Realtime audio streams to OpenAI, or to Fish Audio when the merchant chose it, with the caller’s consent. If no WAV is supplied, the client can use a matching local browser voice. The written reply remains available without audio.
+A caller can ask Niwa to update the cart, show a page or open a booking calendar. The widget shares the same page and cart context as text chat. The shopper confirms the booking or order on screen. Offline speech goes to the store's Niwa server for transcription. Realtime audio streams to OpenAI, or to Fish Audio when the merchant chose it, with the caller’s consent. If no WAV is supplied, the client can use a matching local browser voice. The written reply remains available without audio.
+
+For a custom interface, pass the same `client` object as in chat to `voiceStart` for realtime calls or to each local `voiceTurn` for calls. Leave it out for dictation. Apply each event’s `actions` only once in sequence, and send the updated `client` as the fifth argument of the next `voicePing` after a cart change. The Hub waits for this update before offering more cart actions.
 
 Select a spoken language for short questions, or leave automatic recognition on. The choice applies to the call or dictation session. Custom interfaces pass `auto` or a language tag as `locale`. The recognition model can make mistakes. Confirm the exact selection and price in the interface.
 
@@ -166,6 +170,8 @@ For a custom interface, call `api.leadStart({consent:true,locale})` after permis
 An appointment question offers published Niwa services. If the merchant's service IDs match, the list is restricted to those services. Otherwise shoppers choose manually. After explicit confirmation, use `api.book` with `forLeadForm:true` and send the confirmed booking ID as the answer. A booking and the form submission are separate operations. Retry the answer with the existing booking ID.
 
 ### Activity data
+
+Once a visitor uses the chat or cart, the widget keeps the last 12 messages and the cart in this tab for up to 12 hours of inactivity. Each workspace and store gets a separate session. Set `sessionStorage: false` or add `data-session-storage="false"` to the embed to disable this on a site that requires prior permission. This does not sign the visitor up for cart reminders or analytics.
 
 External conversion reporting is optional. Pass `measurement.ga4` as `{consent:true,clientId}` or `measurement.meta` as `{consent:true,browserId}` only after granting that specific purpose and local analytics. Niwa reads no tracking cookies. For a custom client, await `api.track('page_view')` before actions and `api.withdrawMeasurement()` on withdrawal. The same options work on both React components. 
 

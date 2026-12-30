@@ -9,11 +9,12 @@ import {mountScheduler} from './native-scheduler.js'
 import {priceLabel} from './api.js'
 import {offerName} from './offers.js'
 import {visitorPage} from './visitor-page.js'
-import {el,panels} from './chat-panel.js'
+import {el,panels,pillSpacing} from './chat-panel.js'
 import {shopCards,cost} from './chat-cards.js'
 import {chatCart} from './chat-cart.js'
 import {visitorVoice} from './chat-voice.js'
 import {inlineValidation} from './form-validation.js'
+import {chatOffer,contactFields} from './chat-offer.js'
 import {productRequest} from './product-request.js'
 import {keepVisit,openPage,siteCart,sitePage} from './visitor-actions.js'
 
@@ -27,7 +28,8 @@ const extraStyle=`
 .niwa-widget .niwa-message__text{color:inherit!important;margin:0!important;font-family:var(--niwa-font-family)!important}
 .niwa-widget:is([data-niwa-theme=dark],[data-niwa-theme=neutral]){--niwa-color-message-time:#d1d5db}
 .niwa-widget:is([data-niwa-theme=dark],[data-niwa-theme=neutral]) .niwa-message__time{color:var(--niwa-color-message-time)!important}
-.niwa-widget .niwa-sdk-cart{margin-inline-start:auto;margin-inline-end:6px;padding:5px 11px;border-radius:999px;font:600 11.5px/1.3 var(--niwa-font-family)!important;color:var(--niwa-product-text,currentColor);background:var(--niwa-product-control-bg)}
+.niwa-widget .niwa-sdk-cart{margin-inline-start:auto;margin-inline-end:6px;--py:5px;--px:.75em;${pillSpacing};white-space:nowrap;font:600 11.5px/1.3 var(--niwa-font-family)!important;color:var(--niwa-product-text,currentColor);background:var(--niwa-product-control-bg)}
+.niwa-shortcode .niwa-sdk-cart{margin-block-start:8px;margin-inline-end:12px}
 .niwa-widget .niwa-sdk-cart[hidden]{display:none}
 .niwa-widget [data-niwa-voice]{display:grid;place-items:center;width:30px;height:32px;flex:none;color:var(--niwa-product-text,currentColor);opacity:.8}
 .niwa-widget [data-niwa-voice][hidden]{display:none}
@@ -59,7 +61,7 @@ export function startChat(context){
   const format=locale==='sr'?'sr-Latn':locale
   const hub=options.workspaceBase
   const log=host.querySelector('[role=log]')
-  const panel=host.querySelector('.niwa-morph,.niwa-center')
+  const panel=host.querySelector('.niwa-morph,.niwa-center,.niwa-shortcode')
   const input=host.querySelector('textarea')
   style.textContent=fonts()+frontend.replaceAll('url(niwa-grain.png)','url("'+new URL('./native-grain.png',import.meta.url).href+'")')+calendarStyle+config.layout+extraStyle
   agency.bookingLabel??=t.book
@@ -72,9 +74,13 @@ export function startChat(context){
   // A shop snippet on an agency backend. Its hosted calendar belongs to the site, so only the site's callback can open it.
   const simple=!shop && options.shop===true
   const unbookable=simple && agency.bookingService && !options.onBook
-  const own=siteCart(options.cart)
+  const own=workspace?.preview?undefined:siteCart(options.cart)
   const cards=panels(host,signal)
   const checking=!!workspace?.checking
+  const gate=!checking && workspace?.widget.beforeChat
+  const resume=workspace?.resumed
+  let unlocked=!!resume?.unlocked,discount,restoring=false
+  const locked=()=>gate && !unlocked
   const handoff=!checking && workspace?.widget.handoff?t.handoff:''
   const services=()=>workspace.catalog.products.filter(p=>p.kind==='service' && p.source==='native' && p.stock>0)
   let native,live,voice,calendar,notices,turn,topic,drafts=[],stopPage,selected
@@ -90,7 +96,7 @@ export function startChat(context){
   // One calendar per service of a shop. A time held for payment is still there when the visitor comes back to it.
   const calendars=new Map()
   const alive=()=>!signal.aborted && host.isConnected
-  const isOpen=()=>native.MorphController.isOpen()
+  const isOpen=()=>!host.hidden && native.MorphController.isOpen()
   const track=(...event)=>workspace?.api.track(...event)
 
   async function run(action){
@@ -114,19 +120,20 @@ export function startChat(context){
   const afterAnswer=work=>{const tick=()=>native.ChatClient.isSending()?setTimeout(tick,16):alive() && void run(work);setTimeout(tick,0)}
   const say=(text,who='bot')=>native.MessageRenderer.addMessage(text,who)
 
-  const shopfront=workspace && shopCards({t,locale:format,base:hub,siteCart:!!own,config,panelRoot:host})
+  const shopfront=workspace && shopCards({t,locale:format,base:hub,siteCart:!!own,config,panelRoot:host,related:workspace.api.related})
   const cart=shop && chatCart({api:workspace.api,own,t,locale:format,base:hub,store:options.store,panels:cards,run,button,workspace,track,alive,
     visitId:async()=>workspace.visit,
     changed(count,added){
       cartButton.textContent=t.cart+' ('+count+')'
       cartButton.hidden=!count
       if(added)notices?.cart(()=>!cart.size)
+      if(!restoring){keep();discount?.changed()}
     }})
   const cartButton=el('button',t.cart,'niwa-sdk-cart')
   cartButton.type='button'
   cartButton.hidden=true
   if(shop){
-    host.querySelector('.niwa-morph__close,.niwa-center__close').before(cartButton)
+    host.querySelector('.niwa-morph__close,.niwa-center__close,.niwa-shortcode__body').before(cartButton)
     cartButton.onclick=()=>run(()=>{voice?.stop();return cart.view()})
   }
 
@@ -137,8 +144,12 @@ export function startChat(context){
   }
   // A grid the visitor asked for goes to the end of the conversation.
   function grid(offers){
-    const node=native.ProductManager.renderProducts(shopfront.cards(offers),true,{})
-    if(node){log.append(node);log.scrollTop=log.scrollHeight}
+    const list=shopfront.cards(offers)
+    const node=native.ProductManager.renderProducts(list,true,{})
+    if(node){
+      log.append(node);log.scrollTop=log.scrollHeight
+      for(const card of list)track('recommendation_impression',shopfront.offerId(card.id))
+    }
     return node
   }
   let shown=0,category='',proposed=false
@@ -193,7 +204,6 @@ export function startChat(context){
   }
   /** `next` turns the quantity the cart holds now into the new one. */
   async function change(offer,next,label){
-    voice?.stop()
     if(own)await cart.read()
     const quantity=next(cart.quantity(offer.id))
     const refused=await cart.put(offer,quantity)
@@ -202,6 +212,7 @@ export function startChat(context){
   }
 
   async function book(service,overlay=false){
+    if(workspace?.preview)return
     leadForm?.close()
     voice?.stop()
     if(simple && options.onBook){
@@ -285,27 +296,30 @@ export function startChat(context){
     stopPage=undefined
     host.querySelector('[data-code="sdk-stay"]')?.remove()
   }
+  // Only known offers go with a typed or spoken question. An unreadable cart is unknown, not empty.
+  async function clientState(page){
+    const service=shop?undefined:agency.bookingService
+    let lines=[]
+    try{
+      if(shop && own)await cart.read()
+      if(shop)lines=cart.items()
+      else if(own)lines=await own.read()
+    }catch{lines=undefined}
+    const sold=new Set(workspace.catalog.products.map(p=>p.id))
+    const buys=shop?!data.widget.catalog:!!own
+    const can=[...(buys?[own?'site_cart':'cart']:[]),'page',...(shop?services().length:service)?['booking']:[],'notify']
+    return {can,...page.client,...(service && {service}),
+      ...(lines && {cart:lines.filter(line=>sold.has(line.productId)).slice(0,50).map(({productId,quantity})=>({productId,quantity}))})}
+  }
   /** One message. A newer one replaces it, and its early cards leave together with it. */
   async function ask(message){
     turn?.abort()
     stay()
     voice?.stop()
-    const current=turn=new AbortController(),service=shop?undefined:agency.bookingService
+    const current=turn=new AbortController()
     const page=subject()
     try{
-      // The site's cart may hold things Niwa does not sell, and it may fail. Neither stops the question:
-      // the Hub gets the lines it knows, or no cart at all, which means unknown.
-      let lines=[]
-      try{
-        if(shop && own)await cart.read()
-        if(shop)lines=cart.items()
-        else if(own)lines=await own.read()
-      }catch{lines=undefined}
-      const sold=new Set(workspace.catalog.products.map(p=>p.id))
-      const buys=shop?!data.widget.catalog:!!own
-      const can=[...(buys?[own?'site_cart':'cart']:[]),'page',...(shop?services().length:service)?['booking']:[],'notify']
-      return await workspace.api.chat(message,shop?page.productId:undefined,{signal:current.signal,client:{can,...page.client,...(service && {service}),
-        ...(lines && {cart:lines.filter(line=>sold.has(line.productId)).slice(0,50).map(({productId,quantity})=>({productId,quantity}))})},
+      return await workspace.api.chat(message,shop?page.productId:undefined,{signal:current.signal,client:await clientState(page),locale,
         onPreview:frame=>{if(turn===current && alive())preview(frame)}})
     }catch(error){
       if(current.signal.aborted)return {replaced:true}
@@ -362,10 +376,12 @@ export function startChat(context){
     return {booking,lines,choices,later}
   }
   function keep(again=false){
-    if(!shop)return
+    if(!native || !workspace || checking || restoring || options.sessionStorage===false)return
     const thread=native.MessageRenderer.getHistory().filter(m=>(!m.type||m.type==='text') && m.source!=='greeting')
-      .map(m=>({you:m.role==='user',text:String(m.content||m.text||'')})).slice(-12)
-    keepVisit(options.store,{session:workspace.api.session,cart:own?[]:cart.items(),thread,open:again && isOpen(),measured:options.analyticsConsent===true})
+      .map(m=>({you:m.role==='user',staff:m.source==='person',text:String(m.content||m.text||'')})).slice(-12)
+    if(!thread.length && !cart?.size && !live?.active && !unlocked && !resume && !again)return
+    keepVisit(workspace.visitKey,{session:workspace.api.session,cart:shop && !own?cart.items():[],coupon:cart?.applied,thread,
+      open:again && isOpen(),measured:workspace.analyticsConsent,unlocked,staff:!!live?.active,cursor:live?.cursor})
   }
 
   // Where a link inside an answer may lead: this site, this store's own pages on the Hub, or an address from the owner's data.
@@ -383,14 +399,20 @@ export function startChat(context){
     if(signal.aborted || String(url)!==ajax)return Response.json({success:false})
     if(action==='niwa_ai_chat_queue_status' && live)return Response.json({success:true,data:{active:false,messages:[]}})
     if(action==='niwa_ai_get_product_details'){
-      const product=shop?shopfront.details(body.get('product_id')):nativeProduct(body.get('product_id'))
+      const product=shop?await shopfront.details(body.get('product_id')):nativeProduct(body.get('product_id'))
       return Response.json({success:!!product,product})
     }
     // The chat adds a message that arrives early to the next request. Stop writing the answer it replaces.
     if(action==='niwa_ai_chat' && body.get('steer_message'))turn?.abort()
     if(action!=='niwa_ai_chat' || !body.get('message'))return Response.json({success:false})
+    if(workspace?.preview)return Response.json({success:true,data:{message:'Preview'}})
+    if(locked()){showGate();return Response.json({success:true,data:{}})}
     leadForm?.close()
     const index=topic,message=body.get('message')
+    if(discount && !live?.active && index===undefined){
+      const answer=await discount.answer(message)
+      if(answer)return Response.json({success:true,data:answer})
+    }
     const managed=workspace && (index===undefined || live?.active || workspace.sharedTopics)
     let result
     if(workspace?.sharedTopics && !live?.active){
@@ -400,7 +422,7 @@ export function startChat(context){
       if(local?.private)return Response.json({success:true,data:{message:local.reply,products:[]}})
       try{
         const remote=await (index===undefined?ask(message):workspace.api.topic(index))
-        result=remote.human || remote.replaced || !local?remote:{...local,site:true,reply:remote.reply,leadForm:remote.leadForm,actions:remote.actions}
+        result=remote.human || remote.paused || remote.replaced || !local?remote:{...local,site:true,reply:remote.reply,leadForm:remote.leadForm,actions:remote.actions}
       }catch(error){
         if(!local || live?.active || signal.aborted)throw error
         result={...local,site:true}
@@ -417,8 +439,9 @@ export function startChat(context){
     if(signal.aborted)return Response.json({success:false})
     for(const link of managed && Array.isArray(result.links)?result.links:[])if(URL.canParse(link))approved.add(new URL(link).href)
     if(result.replaced)return Response.json({success:true,data:{}})
-    if(managed)live?.sent(result.human)
+    if(managed)live?.sent(result.human,result.waiting)
     if(result.human)return Response.json({success:true,data:{handover:true}})
+    if(result.paused)return Response.json({success:true,data:result.reply?{message:result.reply}:{handover:true}})
     const steps=workspace?await act(result.actions):{lines:[],choices:[],later:[]}
     const sent={message:[result.reply,...steps.lines].join('\n\n'),products:result.site?nativeCards(result.products):answerCards(result.products),
       scheduler_trigger:!shop && (result.booking===true || !!steps.booking)}
@@ -480,7 +503,7 @@ export function startChat(context){
   }
   const first={list:initial.list.slice(0,4),codes:initial.codes.slice(0,4)}
   if(!shop && agency.topics.length>3){first.list.push(agency.more);first.codes.push('sdk-topics')}
-  const leadForm=nativeLead({workspace,host,locale,signal,style,isOpen:()=>isOpen(),copy:options.labels && t})
+  const leadForm=nativeLead({workspace,host,locale,signal,style,isOpen:()=>!locked() && isOpen(),copy:options.labels && t})
   for(const list of [initial,first]){
     const add=(label,code)=>{list.list.push(label);list.codes.push(code)}
     if(!shop && handoff)add(handoff,'sdk-handoff')
@@ -488,17 +511,40 @@ export function startChat(context){
     else if(shop && !checking)add(t.contact,'sdk-contact')
     if(shop && handoff)add(handoff,'sdk-handoff')
   }
-  config.initial_suggestions=first
-  const scope=startVisitor(config,transport,signal,trusted)
+  config.initial_suggestions=locked()?{list:[],codes:[]}:first
+  const scope=startVisitor(config,transport,signal,trusted,()=>keep())
   native=scope.Niwa
+  // The native renderer reports final cards once, excluding streaming previews and restored history.
+  if(shop)native.Utils.trackFrontendEvent=(type,data)=>{
+    if(type==='recommendation_impression')track(type,shopfront.offerId(data.product_id))
+  }
   // The original view reads its labels on every draw.
   if(shop)config.labels=scope.NiwaAI.labels
-  if(!shop)calendar=mountScheduler({host,base:options.base,store:options.store,locale,options,native,config:scope.NiwaAI,data,workspace})
+  if(!shop && !workspace?.preview)calendar=mountScheduler({host,base:options.base,store:options.store,locale,options,native,config:scope.NiwaAI,data,workspace})
   nativeCards(shop?[]:data.products)
   const unbind=bindNativeCards(host,shop?undefined:()=>book())
 
   leadForm?.update()
-  if(handoff)live=nativeHandoff({host,native,api:workspace.api,locale,signal,onActivity(active){leadForm?.onActivity(active);voice?.staff(active)}})
+  if(handoff)live=nativeHandoff({host,native,api:workspace.api,locale,signal,
+    resume:resume?.session===workspace.api.session?resume:null,onActivity(active){leadForm?.onActivity(active);voice?.staff(active);keep()}})
+  function showGate(){
+    if(!locked() || !isOpen() || cards.get('before-chat'))return
+    input.readOnly=true
+    clearChoices()
+    const form=contactFields({t,locale,fields:gate,submit:async fields=>{
+      await workspace.api.capture({...fields,locale})
+      if(!alive())return
+      unlocked=true
+      input.readOnly=false
+      box.remove()
+      config.initial_suggestions=first
+      native.MessageRenderer.renderSuggestions(first.list,first.codes,true)
+      keep()
+      discount?.resume()
+      input.focus({preventScroll:true})
+    }})
+    const box=cards.show('before-chat',el('strong',t.contact),form)
+  }
   // The native suggestions send their label as text by default. The SDK dispatches structured codes even if two labels are identical.
   host.addEventListener('click',event=>{
     const chip=event.target.closest('.niwa-action[data-code]'),code=chip?.dataset.code
@@ -546,9 +592,10 @@ export function startChat(context){
     if(first.kind==='service')return void run(()=>book(first))
     if(exact.stock<1)return cards.show('note',el('p',t.out))
     closeProduct()
+    voice?.stop()
     void run(()=>change(exact,held=>held+1,t.added))
   },{capture:true,signal})
-  pill.addEventListener('keydown',event=>{
+  pill?.addEventListener('keydown',event=>{
     if(event.target===event.currentTarget && ['Enter',' '].includes(event.key) && !isOpen()){
       event.preventDefault()
       native.MorphController.open('launcher_click')
@@ -558,22 +605,62 @@ export function startChat(context){
 
   if(shop){
     voice=visitorVoice({api:workspace.api,host,input,panels:cards,t,locale,settings:workspace.widget.voice,isOpen,
-      busy:()=>native.ChatClient.isSending(),selected:()=>subject().productId,pollStaff:()=>live?.sent(),
-      receive(result){
+      busy:()=>locked() || native.ChatClient.isSending(),selected:subject,clientState,pollStaff:()=>live?.sent(),
+      async receive(result,active){
         if(result.text?.trim())say(result.text,'user')
         if(result.human)return live?.sent(true)
         if(result.products?.length)grid(result.products)
         if(result.reply)say(result.reply)
-        if(result.leadForm)leadForm?.open(false)
+        if(result.actions?.length){
+          const {lines,choices,later,booking}=await act(result.actions)
+          if(!active())return
+          if(lines.length)say(lines.join('\n\n'))
+          if(choices.length)native.MessageRenderer.renderSuggestions(choices.map(c=>c[0]),choices.map(c=>c[1]),true)
+          for(const work of later){
+            if(!active())return
+            await run(work)
+          }
+          if(!active())return
+          if(booking)return run(()=>book(booking===true?undefined:booking))
+          if(result.actions.some(a=>['cart','checkout','notify'].includes(a.type)))voice.stop()
+        }
+        if(result.leadForm)return leadForm?.open(false)
+        // Keep mute and hang-up reachable after every question, receipt or set of cards.
+        const controls=cards.get('voice')
+        if(active() && controls?.nextSibling){
+          const focused=controls.shadowRoot.activeElement
+          log.append(controls)
+          focused?.focus({preventScroll:true})
+          log.scrollTop=log.scrollHeight
+        }
       }})
     workspace.whenQuiet(()=>!isOpen() && !cart.size && !turn)
-    if(workspace.resumed){
-      cart.fill(workspace.resumed.cart)
-      for(const line of workspace.resumed.thread)say(line.text,line.you?'user':'bot')
-    }
     referral()
   }
-  notices=nativePrompts({host,native,workspace,locale,options,service:agency.bookingService,signal,copy:options.labels && t})
+  if(resume){
+    restoring=true
+    if(shop && !own){
+      cart.fill(resume.cart)
+      if(resume.coupon)cart.coupon(resume.coupon)
+    }
+    for(const line of resume.thread)native.MessageRenderer.addMessage(line.text,line.you?'user':'bot',
+      line.staff?{source:'person',from:t.human}:{})
+    restoring=false
+  }
+  if(shop && !own)discount=chatOffer({workspace,cart,t,locale,cards,button,alive,signal,ready:()=>!locked() && !live?.active && isOpen()})
+  window.addEventListener('pagehide',()=>keep(),{signal})
+  window.addEventListener('niwa:morph:open',event=>{
+    if(event.detail?.id===panel.id)requestAnimationFrame(()=>{if(alive()){showGate();discount?.resume()}})
+  },{signal})
+  if(pill)notices=nativePrompts({host,native,workspace,locale,options,service:agency.bookingService,signal,copy:options.labels && t,discount})
+  else{
+    showGate()
+    discount?.resume()
+    host.addEventListener('focusin',()=>{
+      track('chat_open')
+      window.dispatchEvent(new CustomEvent('niwa:morph:opened',{detail:{id:panel.id}}))
+    },{signal,once:true})
+  }
 
   // One question before an agent referral is linked to this visit.
   function referral(){
@@ -588,12 +675,8 @@ export function startChat(context){
     yes.onclick=()=>link().then(end,()=>{content.replaceChildren(el('p',t.failed,'niwa-bubble-text'),no);no.textContent=t.close})
     content.append(el('p',t.track,'niwa-bubble-text'),yes,no)
     hint.append(content)
-    const place=bubble({host,hint,content,signal})
-    host.insertBefore(hint,panel)
-    place()
     // Next to an open chat the question belongs inside it.
-    window.addEventListener('niwa:morph:open',event=>{
-      if(event.detail?.id!==panel.id || !hint.isConnected)return
+    function inside(){
       hint.remove()
       const row=el('div','','actions'),text=el('p',t.track)
       yes.className='primary'
@@ -602,11 +685,18 @@ export function startChat(context){
       const card=cards.show('ask',text,row)
       no.onclick=card.remove
       yes.onclick=()=>link().then(card.remove,()=>{text.textContent=t.failed;yes.remove();no.textContent=t.close})
+    }
+    if(!pill)return inside()
+    const place=bubble({host,hint,content,signal})
+    host.insertBefore(hint,panel)
+    place()
+    window.addEventListener('niwa:morph:open',event=>{
+      if(event.detail?.id===panel.id && hint.isConnected)inside()
     },{signal})
   }
 
   // While it is open the chat is a dialog with a name, and the message field is no longer inside a button.
-  const buttonName=pill.getAttribute('aria-label')
+  const buttonName=pill?.getAttribute('aria-label')
   function describe(open){
     if(open){
       panel.setAttribute('role','dialog')
@@ -621,7 +711,7 @@ export function startChat(context){
     pill.tabIndex=0
     if(panel.contains(document.activeElement))pill.focus({preventScroll:true})
   }
-  for(const name of ['open','close'])window.addEventListener('niwa:morph:'+name,event=>{if(event.detail?.id===panel.id)describe(name==='open')},{signal})
+  if(pill)for(const name of ['open','close'])window.addEventListener('niwa:morph:'+name,event=>{if(event.detail?.id===panel.id)describe(name==='open')},{signal})
 
   let visited=false
   async function land(id=workspace.landing){
@@ -645,7 +735,7 @@ export function startChat(context){
     if(shop && id!==null)return land(id||(first?undefined:''))
   }
   return {
-    open,close(){native.MorphController.close()},
+    open,close(){voice?.stop();native.MorphController.close()},
     keep,
     renew(){select(workspace?.landing);if(!isOpen())visited=false},
     openBooking:id=>{notices?.stop();return run(()=>book(id,!shop))},

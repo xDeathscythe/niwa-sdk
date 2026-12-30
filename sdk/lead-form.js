@@ -1,6 +1,7 @@
 import {inlineValidation} from './form-validation.js'
 import {priceLabel} from './api.js'
 import {bookingStep,loadTimes} from './booking.js'
+import {labels as calendarLabels} from './native-scheduler-labels.js'
 
 function appointment(context,q,fields,next,error) {
   const {api,products,t,locale,el,owner} = context
@@ -21,27 +22,75 @@ function appointment(context,q,fields,next,error) {
   email.placeholder = t.email
   email.required = true
   email.setAttribute('aria-label',t.email)
-  fields.append(service,time,email)
+  const copy=calendarLabels[new Intl.Locale(locale||'en').language]||calendarLabels.en
+  const member=el('select'),extra=el('div')
+  member.hidden=true
+  member.setAttribute('aria-label',copy.teamMember)
+  extra.hidden=true
+  fields.append(service,member,time,email,extra)
+  let read=()=>({})
+  function questions(form){
+    extra.replaceChildren()
+    const items=[]
+    if(form?.askName)items.push({id:'name',label:copy.name,type:'text',required:true,contact:true})
+    if(form?.askPhone)items.push({id:'phone',label:copy.phone,type:'tel',required:true,contact:true})
+    items.push(...form?.questions??[])
+    if(form?.confirmWhatsApp)items.push({id:'whatsAppConfirmation',label:t.confirmWhatsApp,type:'checkbox',required:false,contact:true})
+    extra.hidden=!items.length
+    const controls=items.map(q=>{
+      const label=el('label',q.label)
+      const control=el(['select','textarea'].includes(q.type)?q.type:'input')
+      if(q.type==='select'){
+        control.add(new Option(copy.chooseOption,''))
+        for(const value of q.options)control.add(new Option(value,value))
+      }else if(q.type!=='textarea')control.type=q.type
+      if(q.type==='text'||q.type==='textarea')control.maxLength=q.contact?100:q.type==='text'?1000:4000
+      control.required=q.required
+      label.append(control)
+      extra.append(label)
+      return {q,control}
+    })
+    if(form?.confirmWhatsApp){
+      const confirmation=controls.at(-1).control
+      controls.find(({q})=>q.contact&&q.id==='phone').control.addEventListener('input',()=>{confirmation.checked=false})
+    }
+    read=()=>{
+      const result=member.value?{memberId:member.value}:{}
+      for(const {q,control} of controls){
+        const values=q.contact?result:(result.answers??=Object.create(null))
+        values[q.id]=q.type==='checkbox'?control.checked:control.value.trim()
+      }
+      if(result.whatsAppConfirmation)result.bookingLocale=locale||'en'
+      return result
+    }
+  }
   next.textContent = t.confirm
   time.disabled = next.disabled = true
   const selected = () => available.find(p => p.id === service.value)
   if (available.length === 0) error.textContent = t.none
-  service.onchange = async () => {
+  const refresh = async () => {
     error.textContent = ''
     time.disabled = next.disabled = true
     time.replaceChildren()
     next.textContent = selected()?.price > 0 ? t.holdTime : t.confirm
     if (!service.value) return
-    service.disabled = true
+    service.disabled = member.disabled = true
     try {
-      const slots = await loadTimes(api,service.value,time,locale,t)
+      const {slots,members=[],form} = await loadTimes(api,service.value,time,locale,t,member.value||undefined)
+      const picked=member.value
+      member.replaceChildren(new Option(copy.anyAvailable,''))
+      for(const m of members)member.add(new Option(m.name,m.id,false,m.id===picked))
+      member.hidden=!members.length
+      questions(form)
       time.disabled = next.disabled = !slots.length
     } catch (e) {
       service.value = ''
       error.textContent = e.message
-    } finally { service.disabled = false }
+    } finally { service.disabled = member.disabled = false }
   }
-  return bookingStep(context,{fields,owner,time,email,next,service:selected,lead:true,update:current => {
+  member.onchange=refresh
+  service.onchange=()=>{member.replaceChildren();member.hidden=true;questions();return refresh()}
+  return bookingStep(context,{fields,owner,time,email,next,service:selected,lead:true,refresh,details:()=>read(),update:current => {
     available[available.indexOf(selected())] = current
     service.selectedOptions[0].textContent = current.title + ' · ' + priceLabel(current,locale)
   }})

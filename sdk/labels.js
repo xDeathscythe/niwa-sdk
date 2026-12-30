@@ -1,5 +1,6 @@
 export const labels = {
   "en": {
+    "confirmWhatsApp": "Send my booking confirmation on WhatsApp",
     "pay": "Continue to payment",
     "free": "Free",
     "showMore": "Show more",
@@ -80,6 +81,7 @@ export const labels = {
     "total": "Total",
     "retry": "Try again",
     "leadConsent": "I agree that the store can save each answer as I send it and contact me.",
+    "couponConsent": "Email me the discount code and one reminder before it expires.",
     "skip": "Skip",
     "leadDone": "The store received your answers.",
     "continue": "Continue",
@@ -123,6 +125,7 @@ export const labels = {
     "slotUnavailable": "That time is unavailable. Choose another time."
   },
   "sr": {
+    "confirmWhatsApp": "Potvrdi preko WhatsApp-a",
     "pay": "Nastavi na plaćanje",
     "free": "Besplatno",
     "showMore": "Prikaži još",
@@ -203,6 +206,7 @@ export const labels = {
     "total": "Ukupno",
     "retry": "Pokušaj ponovo",
     "leadConsent": "Pristajem da prodavnica sačuva svaki odgovor čim ga pošaljem i da me kontaktira.",
+    "couponConsent": "Pošaljite mi kod za popust mejlom i jedan podsetnik pre isteka.",
     "skip": "Preskoči",
     "leadDone": "Prodavnica je primila tvoje odgovore.",
     "continue": "Nastavi",
@@ -246,6 +250,7 @@ export const labels = {
     "slotUnavailable": "Taj termin nije dostupan. Izaberi drugi termin."
   },
   "hr": {
+    "confirmWhatsApp": "Potvrdi putem WhatsAppa",
     "pay": "Nastavi na plaćanje",
     "free": "Besplatno",
     "showMore": "Prikaži još",
@@ -326,6 +331,7 @@ export const labels = {
     "total": "Ukupno",
     "retry": "Pokušaj ponovno",
     "leadConsent": "Pristajem da trgovina spremi svaki odgovor čim ga pošaljem i da me kontaktira.",
+    "couponConsent": "Pošaljite mi kôd za popust e-poštom i jedan podsjetnik prije isteka.",
     "skip": "Preskoči",
     "leadDone": "Trgovina je primila tvoje odgovore.",
     "continue": "Nastavi",
@@ -369,6 +375,7 @@ export const labels = {
     "slotUnavailable": "Taj termin nije dostupan. Odaberi drugi termin."
   },
   "bs": {
+    "confirmWhatsApp": "Potvrdi putem WhatsAppa",
     "pay": "Nastavi na plaćanje",
     "free": "Besplatno",
     "showMore": "Prikaži još",
@@ -449,6 +456,7 @@ export const labels = {
     "total": "Ukupno",
     "retry": "Pokušaj ponovo",
     "leadConsent": "Pristajem da prodavnica sačuva svaki odgovor čim ga pošaljem i da me kontaktira.",
+    "couponConsent": "Pošaljite mi kod za popust e-poštom i jedan podsjetnik prije isteka.",
     "skip": "Preskoči",
     "leadDone": "Prodavnica je primila tvoje odgovore.",
     "continue": "Nastavi",
@@ -492,6 +500,7 @@ export const labels = {
     "slotUnavailable": "Taj termin nije dostupan. Izaberi drugi termin."
   },
   "mk": {
+    "confirmWhatsApp": "Потврди на WhatsApp",
     "pay": "Продолжи кон плаќање",
     "free": "Бесплатно",
     "showMore": "Прикажи повеќе",
@@ -572,6 +581,7 @@ export const labels = {
     "total": "Вкупно",
     "retry": "Обиди се повторно",
     "leadConsent": "Се согласувам продавницата да го зачува секој одговор штом го испратам и да ме контактира.",
+    "couponConsent": "Испратете ми го кодот за попуст по е-пошта и еден потсетник пред да истече.",
     "skip": "Прескокни",
     "leadDone": "Продавницата ги доби твоите одговори.",
     "continue": "Продолжи",
@@ -615,6 +625,7 @@ export const labels = {
     "slotUnavailable": "Тој термин не е достапен. Избери друг термин."
   },
   "sl": {
+    "confirmWhatsApp": "Potrdi prek WhatsAppa",
     "pay": "Nadaljuj na plačilo",
     "free": "Brezplačno",
     "showMore": "Pokaži več",
@@ -695,6 +706,7 @@ export const labels = {
     "total": "Skupaj",
     "retry": "Poskusi znova",
     "leadConsent": "Dovolim, da trgovina shrani vsak odgovor takoj, ko ga pošljem, in da me kontaktira.",
+    "couponConsent": "Po e-pošti mi pošljite kodo za popust in en opomnik pred iztekom.",
     "skip": "Preskoči",
     "leadDone": "Trgovina je prejela tvoje odgovore.",
     "continue": "Nadaljuj",
@@ -738,6 +750,7 @@ export const labels = {
     "slotUnavailable": "Ta termin ni na voljo. Izberi drugega."
   },
   "de": {
+    "confirmWhatsApp": "Über WhatsApp bestätigen",
     "pay": "Weiter zur Zahlung",
     "free": "Kostenlos",
     "showMore": "Mehr anzeigen",
@@ -818,6 +831,7 @@ export const labels = {
     "total": "Gesamt",
     "retry": "Erneut versuchen",
     "leadConsent": "Ich bin damit einverstanden, dass der Shop jede Antwort beim Absenden speichert und mich kontaktiert.",
+    "couponConsent": "Bitte senden Sie mir den Rabattcode per E-Mail und erinnern Sie mich einmal, bevor er abläuft.",
     "skip": "Überspringen",
     "leadDone": "Der Shop hat deine Antworten erhalten.",
     "continue": "Weiter",
@@ -861,6 +875,7 @@ export const labels = {
     "slotUnavailable": "Dieser Termin ist nicht verfügbar. Wähle einen anderen Termin."
   },
   "fr": {
+    "confirmWhatsApp": "Confirmer sur WhatsApp",
     "pay": "Passer au paiement",
     "free": "Gratuit",
     "showMore": "Voir plus",
@@ -941,6 +956,7 @@ export const labels = {
     "total": "Total",
     "retry": "Réessayer",
     "leadConsent": "J’accepte que la boutique enregistre chaque réponse dès son envoi et me contacte.",
+    "couponConsent": "Envoyez-moi le code de réduction par e-mail et un rappel avant son expiration.",
     "skip": "Passer",
     "leadDone": "La boutique a bien reçu vos réponses.",
     "continue": "Continuer",
@@ -984,6 +1000,7 @@ export const labels = {
     "slotUnavailable": "Ce créneau est indisponible. Choisissez un autre horaire."
   },
   "es": {
+    "confirmWhatsApp": "Confirmar por WhatsApp",
     "pay": "Continuar al pago",
     "free": "Gratis",
     "showMore": "Ver más",
@@ -1064,6 +1081,7 @@ export const labels = {
     "total": "Total",
     "retry": "Volver a intentar",
     "leadConsent": "Acepto que la tienda guarde cada respuesta en cuanto la envíe y se ponga en contacto conmigo.",
+    "couponConsent": "Envíenme por correo el código de descuento y un recordatorio antes de que caduque.",
     "skip": "Omitir",
     "leadDone": "La tienda ha recibido tus respuestas.",
     "continue": "Continuar",
@@ -1107,6 +1125,7 @@ export const labels = {
     "slotUnavailable": "Ese horario no está disponible. Elige otro."
   },
   "pt": {
+    "confirmWhatsApp": "Confirmar pelo WhatsApp",
     "pay": "Continuar para o pagamento",
     "free": "Grátis",
     "showMore": "Ver mais",
@@ -1187,6 +1206,7 @@ export const labels = {
     "total": "Total",
     "retry": "Tentar novamente",
     "leadConsent": "Concordo que a loja salve cada resposta assim que eu enviar e entre em contato comigo.",
+    "couponConsent": "Quero receber por e-mail o cupom de desconto e um lembrete antes que ele expire.",
     "skip": "Pular",
     "leadDone": "A loja recebeu suas respostas.",
     "continue": "Continuar",
@@ -1230,6 +1250,7 @@ export const labels = {
     "slotUnavailable": "Esse horário não está disponível. Escolha outro."
   },
   "it": {
+    "confirmWhatsApp": "Conferma su WhatsApp",
     "pay": "Vai al pagamento",
     "free": "Gratis",
     "showMore": "Mostra altro",
@@ -1310,6 +1331,7 @@ export const labels = {
     "total": "Totale",
     "retry": "Riprova",
     "leadConsent": "Acconsento a ricevere comunicazioni dal negozio e al salvataggio di ogni risposta al momento dell’invio.",
+    "couponConsent": "Inviatemi il codice sconto per e-mail e un promemoria prima che scada.",
     "skip": "Salta",
     "leadDone": "Il negozio ha ricevuto le tue risposte.",
     "continue": "Continua",
@@ -1353,6 +1375,7 @@ export const labels = {
     "slotUnavailable": "Questo orario non è disponibile. Scegline un altro."
   },
   "ro": {
+    "confirmWhatsApp": "Confirmă pe WhatsApp",
     "pay": "Continuă la plată",
     "free": "Gratuit",
     "showMore": "Arată mai multe",
@@ -1433,6 +1456,7 @@ export const labels = {
     "total": "Total",
     "retry": "Încearcă din nou",
     "leadConsent": "Sunt de acord ca magazinul să salveze fiecare răspuns imediat ce îl trimit și să mă contacteze.",
+    "couponConsent": "Trimiteți-mi pe e-mail codul de reducere și un mesaj înainte să expire.",
     "skip": "Omite",
     "leadDone": "Magazinul a primit răspunsurile tale.",
     "continue": "Continuă",
@@ -1476,6 +1500,7 @@ export const labels = {
     "slotUnavailable": "Această oră nu este disponibilă. Alege altă oră."
   },
   "pl": {
+    "confirmWhatsApp": "Potwierdzaj przez WhatsApp",
     "pay": "Przejdź do płatności",
     "free": "Bezpłatnie",
     "showMore": "Pokaż więcej",
@@ -1556,6 +1581,7 @@ export const labels = {
     "total": "Razem",
     "retry": "Spróbuj ponownie",
     "leadConsent": "Zgadzam się, aby sklep zapisywał każdą odpowiedź od razu po wysłaniu i kontaktował się ze mną.",
+    "couponConsent": "Proszę o przesłanie e-mailem kodu rabatowego i jednego przypomnienia przed upływem jego ważności.",
     "skip": "Pomiń",
     "leadDone": "Sklep otrzymał twoje odpowiedzi.",
     "continue": "Dalej",
@@ -1599,6 +1625,7 @@ export const labels = {
     "slotUnavailable": "Ten termin jest niedostępny. Wybierz inny."
   },
   "hu": {
+    "confirmWhatsApp": "Visszaigazolás WhatsAppon",
     "pay": "Tovább a fizetéshez",
     "free": "Ingyenes",
     "showMore": "Több megjelenítése",
@@ -1679,6 +1706,7 @@ export const labels = {
     "total": "Összesen",
     "retry": "Újrapróbálkozás",
     "leadConsent": "Hozzájárulok, hogy az üzlet minden válaszomat elküldéskor elmentse, és kapcsolatba lépjen velem.",
+    "couponConsent": "Kérem a kedvezménykódot e-mailben, és egy emlékeztetőt a lejárat előtt.",
     "skip": "Kihagyás",
     "leadDone": "Az üzlet megkapta a válaszaidat.",
     "continue": "Tovább",
@@ -1722,6 +1750,7 @@ export const labels = {
     "slotUnavailable": "Ez az időpont nem elérhető. Válassz másikat."
   },
   "ru": {
+    "confirmWhatsApp": "Подтверждать в WhatsApp",
     "pay": "Перейти к оплате",
     "free": "Бесплатно",
     "showMore": "Показать ещё",
@@ -1802,6 +1831,7 @@ export const labels = {
     "total": "Итого",
     "retry": "Повторить",
     "leadConsent": "Разрешаю магазину сохранять каждый ответ сразу после отправки и связаться со мной.",
+    "couponConsent": "Пришлите мне промокод по электронной почте и один раз напомните, когда срок его действия будет подходить к концу.",
     "skip": "Пропустить",
     "leadDone": "Магазин получил ваши ответы.",
     "continue": "Продолжить",
@@ -1845,6 +1875,7 @@ export const labels = {
     "slotUnavailable": "Это время недоступно. Выберите другое время."
   },
   "zh": {
+    "confirmWhatsApp": "通过 WhatsApp 确认",
     "pay": "去付款",
     "free": "免费",
     "showMore": "显示更多",
@@ -1925,6 +1956,7 @@ export const labels = {
     "total": "总计",
     "retry": "重试",
     "leadConsent": "我同意店铺在我提交每条回答时立即保存，并与我联系。",
+    "couponConsent": "请通过电子邮件向我发送优惠码，并在到期前提醒我一次。",
     "skip": "跳过",
     "leadDone": "店铺已收到你的回答。",
     "continue": "继续",

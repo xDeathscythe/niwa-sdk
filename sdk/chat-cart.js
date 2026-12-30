@@ -15,7 +15,11 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
   const items=()=>[...cart.values()].map(({p,quantity})=>({productId:p.id,quantity}))
   const count=()=>[...cart.values()].reduce((sum,line)=>sum+line.quantity,0)
   const shown=()=>!!box?.node.isConnected
-  const adopt=()=>{state.policy=workspace.catalog.delivery??{pickup:false,zones:[]};state.commerce=workspace.catalog.commerce}
+  const adopt=()=>{
+    state.policy=workspace.catalog.delivery??{pickup:false,zones:[]}
+    state.commerce=workspace.catalog.commerce
+    if(state.issued && Date.parse(state.issued.expiresAt)>Date.now())state.commerce={formats:[],promotions:[],...state.commerce,coupons:true}
+  }
   adopt()
   async function read(){
     const lines=await own.read().catch(()=>{throw Error(t.cartFailed)})
@@ -130,10 +134,12 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
       card.append(line)
     }
     if(own){
-      if(own.checkout)card.append(button(t.pay,own.checkout,'primary site-checkout'))
+      if(own.checkout)card.append(button(t.pay,()=>{track('product_checkout_click');return own.checkout()},'primary site-checkout'))
       return
     }
+    if(workspace.preview)return
     const checkout=order=>run(async()=>{
+      track('product_checkout_click')
       try{
         const {url}=await api.checkout({...order,visitId:await visitId()}),target=new URL(url,base)
         if(target.origin!==new URL(base).origin || !target.pathname.startsWith('/checkout/'))throw Error('Invalid checkout address')
@@ -184,6 +190,15 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
     return view(notice)
   }
   return {put,view,checkout,restore,read,items,adopt,shown,get size(){return cart.size},quantity:id=>cart.get(id)?.quantity||0,
+    get applied(){return state.issued?.code===state.coupon && Date.parse(state.issued?.expiresAt)>Date.now()?state.issued:undefined},
+    coupon({code,expiresAt}){
+      state.coupon=code
+      state.issued={code,expiresAt}
+      adopt()
+      state.requestId=undefined
+      changed(count())
+      if(shown())draw()
+    },
     held:id=>cart.get(id)?.p,
     fill(lines){
       for(const {productId,quantity} of lines){

@@ -12,7 +12,7 @@ export const imported={...cup,id:'mug',title:'Mug',source:'woo',stock:1}
 export const lesson={...cup,id:'lesson',title:'Lesson',kind:'service',price:0,published:true,durationMinutes:30}
 
 /** A shop page and its Hub on one server. `attributes` go on <html>, `products` replace the catalog. */
-export async function fixture(t,{widget={},site='',attributes='lang="en"',products=[cup,imported,lesson],viewport={width:420,height:820},path='/shop'}={}){
+export async function fixture(t,{widget={},site='',attributes='lang="en"',products=[cup,imported,lesson],viewport={width:420,height:820},path='/shop',recordVideo}={}){
   const chats=[],posts=[],script=[]
   const server=createServer(async(req,res)=>{
     const {pathname}=new URL(req.url,'http://localhost')
@@ -46,7 +46,7 @@ export async function fixture(t,{widget={},site='',attributes='lang="en"',produc
   const base='http://127.0.0.1:'+server.address().port
   const browser=await chromium.launch({channel:process.env.NIWA_BROWSER||'chrome'})
   t.after(async()=>{await browser.close();server.closeAllConnections();server.close()})
-  const context=await browser.newContext({viewport}),errors=[]
+  const context=await browser.newContext({viewport,recordVideo}),errors=[]
   async function visit(){
     const page=await context.newPage()
     page.setDefaultTimeout(6000)

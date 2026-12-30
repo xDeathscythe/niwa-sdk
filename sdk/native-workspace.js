@@ -1,6 +1,6 @@
 import {watchVisibility} from './page-visibility.js'
 import {createNiwa} from './api.js'
-import {captureCheck,installing,reportCheck} from './check.js'
+import {captureCheck,conversionCheck,installing,reportCheck} from './check.js'
 import {discoveryLink,discoveryURL} from './discovery.js'
 import {mountSiteContent} from './site-content.js'
 import {dropVisit,takeVisit} from './visitor-actions.js'
@@ -17,12 +17,15 @@ export function workspaceVisitor(options,signal,host,hide,end) {
   if(!shop)discoveryURL(target,location.origin)
   captureCheck()
   const checking=installing(store)
+  const nonce=conversionCheck(store)
   const permitted=!checking && navigator.doNotTrack!=='1' && !navigator.globalPrivacyControl
   const analyticsConsent=(shop?!checking:permitted) && options.analyticsConsent===true
-  const resumed=shop && !checking?takeVisit(store):undefined
+  const visitKey=new URL(base).origin+'/'+store
+  if(!checking && options.sessionStorage===false)dropVisit(visitKey)
+  const resumed=!checking && options.sessionStorage!==false?takeVisit(visitKey):undefined
   // After consent is withdrawn nothing may join new messages to the measured session. The visitor still sees the conversation.
   const session=resumed?.measured && !analyticsConsent?undefined:resumed?.session
-  const api=createNiwa({...target,analyticsConsent:analyticsConsent||undefined,measurement:options.measurement,session},
+  const api=createNiwa({...target,preview:!!nonce,analyticsConsent:analyticsConsent||undefined,measurement:options.measurement,session},
     ()=>host.isConnected && !host.hidden)
   const discovery=discoveryLink(target),content=mountSiteContent(target)
   signal.addEventListener('abort',()=>{discovery();content.destroy();void api.withdrawMeasurement().catch(()=>{})},{once:true})
@@ -37,6 +40,12 @@ export function workspaceVisitor(options,signal,host,hide,end) {
     if(!shop && (workspace.store?.id!==store || new URL(workspace.store.url).origin!==location.origin))
       throw Error('The store has not registered this site')
     const prefs=workspace.widget||{}
+    if(nonce){
+      if(workspace.store.id!==store || new URL(workspace.store.url).origin!==location.origin)throw Error('Invalid preview site')
+      const saved=await api.preview(nonce)
+      Object.assign(prefs,saved,{voice:null,recovery:null,leadForm:null,handoff:false})
+      if(signal.aborted)return
+    }
     const topicNames=site?.widget?.agency?.topics
     sharedTopics=Array.isArray(topicNames) && topicNames.length>0 && topicNames.length===prefs.topicLabels?.length &&
       topicNames.every((label,i)=>label===prefs.topicLabels[i])
@@ -102,8 +111,7 @@ export function workspaceVisitor(options,signal,host,hide,end) {
   }
 
   function mount(openBooking){
-    if(resumed)dropVisit(store)
-    const panel=host.querySelector('.niwa-morph, .niwa-center')||host
+    const panel=host.querySelector('.niwa-morph, .niwa-center, .niwa-shortcode')||host
     if(checking){
       const timer=setTimeout(()=>reportCheck(target,workspace.store,host,panel,panel,workspace.widget?.on!==false,checkedService),180)
       signal.addEventListener('abort',()=>clearTimeout(timer),{once:true})
@@ -143,11 +151,11 @@ export function workspaceVisitor(options,signal,host,hide,end) {
     },{signal})
   }
 
-  return {api,connect,offline,mount,show,checking,resumed,refer,shop:!!shop,
+  return {api,connect,offline,mount,show,checking,resumed,refer,shop:!!shop,visitKey,analyticsConsent,preview:!!nonce,
     get landing(){return landing},
     referral:shop && !checking && query.get('niwa_ref') && options.consent!==false?options.consent===true?'given':'ask':'',
     whenQuiet(test){quiet=()=>host.isConnected && !host.hidden && !hideTools && !checking && !api.savedCartActive && test()},
-    toolsVisible:()=>!signal.aborted && !checking && !hideTools && !host.hidden && host.isConnected,
+    toolsVisible:()=>!signal.aborted && (!checking || !!nonce) && !hideTools && !host.hidden && host.isConnected,
     onPageChange(fn){pages.add(fn);return ()=>pages.delete(fn)},
     get presentation(){
       const {attention,leave,leadForm}=workspace.widget||{}
@@ -155,6 +163,7 @@ export function workspaceVisitor(options,signal,host,hide,end) {
     },
     get catalog(){return {store:workspace.store,products:workspace.products,commerce:workspace.commerce,delivery:workspace.delivery}},
     async refresh(){
+      if(nonce)return workspace
       const next=await api.catalog()
       if(next.widget?.on===false)end()
       if(!signal.aborted){

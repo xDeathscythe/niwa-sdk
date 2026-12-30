@@ -52,10 +52,10 @@ export function mountVisitor(settings,load) {
   async function open(id){
     await ready
     if(!context || host.hidden || signal.aborted)return
-    context.pill.setAttribute('aria-busy','true')
+    context.pill?.setAttribute('aria-busy','true')
     // A cart from a reminder link is the subject of this visit. The product in the address waits.
     try{await boot()}
-    finally{context.pill.removeAttribute('aria-busy')}
+    finally{context.pill?.removeAttribute('aria-busy')}
     return chat?.open(restoring?null:id)
   }
   async function openBooking(id){
@@ -72,12 +72,14 @@ export function mountVisitor(settings,load) {
     return !!other
   }
   async function start(){
+    const target=options.target && document.querySelector(options.target)
+    if(options.target && !target)return cleanup()
     let data=await site?.catalog()
     // A shop can point at an agency backend, which describes its own topics and calendar.
     if(signal.aborted || site && data?.store?.id!==store || taken())return
     let api=site
     if(workspace)data=await workspace.connect(data).catch(error=>{
-      if(!shop)throw error
+      if(!shop || workspace.preview)throw error
       if(error.status===402 || options.onBook)return
       // The launcher stays, and opening it asks the Hub again.
       return workspace.offline()
@@ -99,24 +101,30 @@ export function mountVisitor(settings,load) {
       return
     }
     const locale=languageTag(options.locale,data.widget.lang!=='auto' && data.widget.lang,document.documentElement.lang,shop && navigator.language)
-    const config=visitorMarkup(host,style,data,locale,ajax,!!workspace,signal,options.labels)
-    document.body.append(host)
+    if(target && !target.isConnected)return cleanup()
+    const config=visitorMarkup(host,style,data,locale,ajax,!!workspace,signal,options.labels,!!target)
+    ;(target||document.body).append(host)
     const pill=host.querySelector('.niwa-morph__pill,.niwa-center__pill')
     context={options,shop:shop && !!workspace,api,workspace,data,agency,host,style,config,locale,ajax,signal,pill,takeCartLink,
       destroy,fallback:()=>options.onBook?.()}
     const wake=()=>void boot().catch(()=>{})
-    pill.addEventListener('click',()=>void open().catch(()=>{}),{signal:waiting.signal})
-    pill.addEventListener('keydown',event=>{
+    pill?.addEventListener('click',()=>void open().catch(()=>{}),{signal:waiting.signal})
+    pill?.addEventListener('keydown',event=>{
       if(event.target!==event.currentTarget || !['Enter',' '].includes(event.key))return
       event.preventDefault()
       void open().catch(()=>{})
     },{signal:waiting.signal})
-    for(const name of ['pointerenter','focusin','touchstart'])pill.addEventListener(name,wake,{signal:waiting.signal,passive:true,once:true})
+    for(const name of ['pointerenter','focusin','touchstart'])pill?.addEventListener(name,wake,{signal:waiting.signal,passive:true,once:true})
     workspace?.mount(openBooking)
     const link=shop?()=>{captureCartLink();const token=takeCartLink();if(token!==undefined){restoring=true;void boot().then(c=>c?.restore(token)).catch(()=>{}).finally(()=>{restoring=false})}}:null
     if(link){
       window.addEventListener('hashchange',link,{signal})
       link()
+    }
+    if(target){
+      await boot()
+      if(workspace?.landing && !restoring)await chat?.open(workspace.landing)
+      return data
     }
     if(workspace?.resumed?.open)void open(null).catch(()=>{})
     const prompts=workspace?.presentation

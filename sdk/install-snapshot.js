@@ -4,7 +4,7 @@ import {isAbsolute,join} from 'node:path'
 import {commit,planFile} from './install-files.js'
 import {sitePath} from './site-extract.js'
 
-const limit=128*1024
+const limit=1024*1024
 const digest=value=>hash('sha256',JSON.stringify(value))
 function encode(store,origin,pages){
   const body={version:1,store,origin,pages}
@@ -38,7 +38,7 @@ export async function snapshot(flags,options){
   if((check && (write||remove)) || !!write!==(approval!==undefined))
     throw Error('Run a preview first. Only use --write with --approve-snapshot REVIEW_ID')
   const paths=(flags.page??['/']).map(value=>route(value,origin))
-  if(paths.length>8 || new Set(paths).size!==paths.length)throw Error('Choose up to eight distinct page paths')
+  if(paths.length>80 || new Set(paths).size!==paths.length)throw Error('Choose up to 80 distinct page paths')
   const file=join(flags.snapshot,'.well-known','niwa-site.json')
   const edit=planFile(file,original=>{
     if(original===null){
@@ -46,14 +46,14 @@ export async function snapshot(flags,options){
       return null
     }
     const pages=JSON.parse(original)?.pages
-    if(!Array.isArray(pages) || !pages.length || pages.length>8 || original!==encode(store,origin,pages))
+    if(!Array.isArray(pages) || !pages.length || pages.length>80 || original!==encode(store,origin,pages))
       throw Error('Existing file preserved. Check the website, store and local edits.')
     return null
   },limit)
   if(!remove){
     const {renderPages}=await import('./install-preview.js')
     edit.next=encode(store,origin,await renderPages(source,origin,paths))
-    if(Buffer.byteLength(edit.next)>limit)throw Error('Choose fewer public pages. The snapshot exceeds 128 KiB.')
+    if(Buffer.byteLength(edit.next)>limit)throw Error('Choose fewer public pages. The snapshot exceeds 1 MiB.')
   }
   if(check && edit.next!==edit.original)throw Error('The website snapshot changed. Review a new preview.')
   // Bind consent to the original bytes, operation, destination and new bytes, including removal.

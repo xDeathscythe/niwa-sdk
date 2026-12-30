@@ -31,7 +31,7 @@ export function directBookings({base,store,productId,locale,lang,api,visit,shop}
     if(!base || new URL(base).origin!==base)throw Error('Set the Niwa booking origin')
     return api??=createNiwa({base,store,analyticsConsent:false})
   }
-  async function calendar() {
+  async function calendar(memberId) {
     const api=client()
     const data=await api.catalog()
     const offer=data.products.find(row=>row.id===productId)
@@ -40,15 +40,17 @@ export function directBookings({base,store,productId,locale,lang,api,visit,shop}
       !Number.isInteger(offer.durationMinutes) || offer.durationMinutes<5 || offer.durationMinutes>1440 ||
       !Number.isSafeInteger(offer.price) || offer.price<0 || offer.currency!==data.store.currency)
       throw Error('Invalid appointment service')
-    const {slots}=await api.slots(productId)
-    return {offer,slots,notice:bookingNotice(data.commerce,offer),name:offer.title+' · '+cost(offer,locale,copy)}
+    const {slots,members,form}=await api.slots(productId,memberId)
+    return {offer,slots,members,form,notice:bookingNotice(data.commerce,offer),name:offer.title+' · '+cost(offer,locale,copy)}
   }
 
-  function begin(view,email,{confirm,updates}={}) {
+  function begin(view,email,{confirm,updates,whatsapp,...answers}={},name,phone) {
     const {slot,offer}=view.approval
     currency=offer.currency
     summary=view.content.querySelector('.niwa-scheduler__appointment-context').textContent
     request={productId,slot,email,expectedTotal:offer.price,requestId:crypto.randomUUID(),
+      ...(whatsapp===true&&{whatsAppConfirmation:true,bookingLocale:locale}),
+      ...(view.teamId&&{memberId:view.teamId}),...(name&&{name}),...(phone&&{phone}),...(Object.keys(answers).length&&{answers}),
       ...(view.approval.notice==='bookingMeet' && confirm===true && {meetConsent:true}),
       ...(view.approval.notice==='bookingUpdates' && updates===true && {bookingUpdates:true})}
   }

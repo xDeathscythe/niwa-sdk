@@ -8,10 +8,10 @@ const themes = ['light','neutral','dark','static-white','static-purple','static-
 
 // The original niwa-embed.liquid morph branch. Layout variables follow the same
 // three breakpoints as the embed. Copy and per-merchant values are assigned as text.
-export function visitorMarkup(host,style,{widget,store},locale,ajax,managed=false,signal,words={}) {
+export function visitorMarkup(host,style,{widget,store},locale,ajax,managed=false,signal,words={},inline=false) {
   const portrait=managed && widget.avatar || avatar
-  const center=widget.center===true
-  const launch=!center && ['dot','head'].includes(widget.launch)?widget.launch:'pill'
+  const center=!inline && widget.center===true
+  const launch=!inline && !center && ['dot','head'].includes(widget.launch)?widget.launch:'pill'
   const prefix=center?'niwa-center':'niwa-morph'
   const t = copy[locale.toLowerCase().split('-')[0]] || copy.en
   const agency = widget.agency
@@ -26,7 +26,7 @@ export function visitorMarkup(host,style,{widget,store},locale,ajax,managed=fals
     chat_theme_options:themes,storage_key:'niwa_ai_chat_history_v1',
     product_card:{action_mode:'catalog'},labels:{catalog_cta:agency.bookingLabel,view_product:agency.details,
       ...(t===copy.sr && {product_description:'Opis',close_product:'Zatvori',wishlist_product:'Sačuvaj uslugu'})},
-    launcher_text:label,launcher_style:launch,email_optin_enabled:false,phone_capture_enabled:false,
+    launcher_text:label,launcher_style:launch,
     leave_stoper:{enabled:false},centerstage_mode:center
   }
   // A paused calendar remains mounted for the next open. Its empty dock must not push the closed pill down.
@@ -156,5 +156,17 @@ export function visitorMarkup(host,style,{widget,store},locale,ajax,managed=fals
   $('textarea').placeholder = placeholder
   $('textarea').setAttribute('aria-label',placeholder)
   $('.'+prefix+'__send').setAttribute('aria-label',t.send)
+  if(inline){
+    // The same body and composer in the platform's always-open shortcode layout.
+    host.className='niwa-widget niwa-widget--inline'
+    const body=$('.niwa-morph__body'),input=$('.niwa-morph__input')
+    body.classList.add('niwa-shortcode__body')
+    input.className='niwa-shortcode__input'
+    morph.className='niwa-shortcode'
+    morph.setAttribute('role','region')
+    morph.setAttribute('aria-label','Niwa AI')
+    morph.replaceChildren(body,input)
+    config.labels.message_placeholder=placeholder
+  }
   return config
 }

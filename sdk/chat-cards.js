@@ -30,12 +30,17 @@ function nameTile(title){
 
 // The Hub keeps one row per exact choice. The original product view expects one product with options,
 // so each group becomes a card and every option leads back to one exact offer.
-export function shopCards({t,locale,base,siteCart,config,panelRoot}){
+export function shopCards({t,locale,base,siteCart,config,panelRoot,related}){
   const cards=new Map(),revisions=new Map()
   const imported=p=>p.source && p.source!=='native' && !siteCart
+  function discount(p){
+    if(!p.price || !(p.regularPrice>p.price) || p.saleEndsAt && Date.parse(p.saleEndsAt)<=Date.now())return {}
+    const percent=Math.round(100*(p.regularPrice-p.price)/p.regularPrice)
+    return {oldPrice:escape(priceLabel({...p,price:p.regularPrice},locale)),discount_percent:percent,badge:percent?'-'+percent+'%':''}
+  }
   function card(group){
     const [first]=group,key=first.variant?.groupId??first.id
-    const state=JSON.stringify(group.map(p=>[p.id,p.price,p.stock]))
+    const state=JSON.stringify(group.map(p=>[p.id,p.price,p.regularPrice,p.saleEndsAt,p.stock]))
     if(revisions.get(key)?.state!==state)revisions.set(key,{state,n:(revisions.get(key)?.n??0)+1})
     const id=key+'~'+revisions.get(key).n
     const names=first.variant?.options.map(o=>o.name)??[]
@@ -43,13 +48,14 @@ export function shopCards({t,locale,base,siteCart,config,panelRoot}){
     const prices=group.map(p=>p.price),low=Math.min(...prices),high=Math.max(...prices)
     const image=web(first.image,base)||nameTile(first.title)
     const result={id,name:first.title,short_desc:first.description||'',image,url:web(first.url,location.href),
+      ...(low===high && group.every(p=>p.regularPrice===first.regularPrice)?discount(first):{}),
       price:escape(low===high?cost(first,locale,t):priceLabel({...first,price:low},locale)+' – '+priceLabel({...first,price:high},locale)),
       in_stock:group.some(p=>p.stock>0),purchasable:first.kind==='product' && !imported(first),hasOptions:names.length>0,
       meta:group.some(p=>p.stock>0)?'':t.out,
       attributes:names.map((name,i)=>({attribute:'o'+i,label:name,choices:[...new Set(group.map(p=>value(p,name)))].map(v=>({value:v,
         label:group.some(p=>value(p,name)===v && p.stock>0)?v:v+' · '+t.out}))})),
       variations:group.filter(p=>p.variant).map((p,i)=>({id:i+1,attributes:Object.fromEntries(names.map((name,k)=>['o'+k,value(p,name)])),
-        price:escape(cost(p,locale,t)),image:web(p.image,base)||image,in_stock:p.stock>0})),related_products:[]}
+        price:escape(cost(p,locale,t)),...discount(p),image:web(p.image,base)||image,in_stock:p.stock>0}))}
     cards.set(id,{group,names,value,data:result})
     return result
   }
@@ -73,7 +79,13 @@ export function shopCards({t,locale,base,siteCart,config,panelRoot}){
   }
   return {
     cards:offers=>groupOffers(offers||[]).map(card),
-    details:id=>cards.get(id)?.data,
+    offerId:id=>cards.get(id)?.group[0]?.id,
+    async details(id){
+      const item=cards.get(id)
+      if(!item)return
+      const offers=related?await related(item.group[0].id).catch(()=>[]):[]
+      return {...item.data,related_products:groupOffers(offers).slice(0,8).map(card)}
+    },
     current,chosen,imported,
     /** The main button of a product view says what it does for this product. */
     label(id){

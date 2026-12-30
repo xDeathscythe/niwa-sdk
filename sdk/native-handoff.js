@@ -1,17 +1,17 @@
 import {labels} from './labels.js'
 
-export function nativeHandoff({host,native,api,locale,signal,onActivity}) {
+export function nativeHandoff({host,native,api,locale,signal,onActivity,resume}) {
   const lang=String(locale).toLowerCase().split('-')[0]
   const copy=Object.hasOwn(labels,lang)?labels[lang]:labels.en
-  const log=host.querySelector('.niwa-morph__body, .niwa-center__body')
+  const log=host.querySelector('.niwa-morph__body, .niwa-center__body, .niwa-shortcode__body')
   const status=document.createElement('span')
   status.setAttribute('role','status')
   status.className='niwa-message__time'
   status.style.margin='0'
   status.style.textAlign='center'
-  host.querySelector('.niwa-morph__close, .niwa-center__close').before(status)
-  let timer,cursor=0,generation=0,started=false,pending=false,state=''
-  const visible=()=>!signal.aborted && !document.hidden && host.isConnected && native.MorphController.isOpen()
+  host.querySelector('.niwa-morph__close, .niwa-center__close, .niwa-shortcode__body').before(status)
+  let timer,cursor=resume?.cursor??0,generation=0,started=!!resume?.staff,pending=false,state=''
+  const visible=()=>!signal.aborted && !document.hidden && !host.hidden && host.isConnected && native.MorphController.isOpen()
   function show(text) {
     onActivity?.(Boolean(state))
     if(status.textContent!==text)status.textContent=text
@@ -59,7 +59,7 @@ export function nativeHandoff({host,native,api,locale,signal,onActivity}) {
     }
   }
   function visibility(event) {
-    if(event.detail?.id && event.detail.id!==host.querySelector('.niwa-morph, .niwa-center').id)return
+    if(event.detail?.id && event.detail.id!==host.querySelector('.niwa-morph, .niwa-center, .niwa-shortcode').id)return
     ++generation
     pending=false
     clearTimeout(timer)
@@ -69,20 +69,22 @@ export function nativeHandoff({host,native,api,locale,signal,onActivity}) {
   window.addEventListener('niwa:morph:close',visibility,{signal})
   document.addEventListener('visibilitychange',visibility,{signal})
   signal.addEventListener('abort',visibility,{once:true})
+  if(started && visible())void update()
   return {
+    get cursor(){return cursor},
     get active(){return Boolean(state)},
     request(){
       started=true
       return update(true)
     },
-    sent(human){
+    sent(human,waiting){
       if(signal.aborted)return
       started=true
-      if(human){
+      if(human || waiting){
         ++generation
         pending=false
-        state='human'
-        show(copy.human)
+        state=human?'human':'waiting'
+        show(copy[state])
       }
       schedule()
     }

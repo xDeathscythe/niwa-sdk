@@ -1,7 +1,7 @@
 import {offerName} from './offers.js'
 
 // Page-local timers. Only a visitor can send a suggested reply.
-export function prompts({root,launch,el,base,store,labels,canShow,open,track,present}) {
+export function prompts({root,launch,el,base,store,labels,canShow,open,track,present,discount,productPrompt}) {
   const timers = new Set()
   const listeners = new AbortController()
   const hint = el('aside','','hint')
@@ -85,6 +85,7 @@ export function prompts({root,launch,el,base,store,labels,canShow,open,track,pre
       track(leaving ? 'exit_opened' : 'bubble_clicked')
       hide()
       open()
+      if(rule?.is_cb_mini)discount.show(true,message)
     }
     action.hidden = true
     if (rule?.button_text) {
@@ -93,6 +94,7 @@ export function prompts({root,launch,el,base,store,labels,canShow,open,track,pre
         track('action_button_clicked')
         hide()
         open(rule.button_reply_text || rule.button_text)
+        if(rule.is_cb_mini)discount.show(true,message)
       }
       actionTimer = later((rule.button_timeout || 5)*1000,() => {action.hidden = false})
     }
@@ -109,32 +111,50 @@ export function prompts({root,launch,el,base,store,labels,canShow,open,track,pre
     listeners.abort()
   }
   close.onclick = dismiss
-  function start({attention:ac,leave},product) {
+  function start({attention:ac,leave},product,categories=[]) {
     const productId = product?.id
     const format = text => product && text ? text.split('{product}').join(offerName(product)) : text
     const idle = []
     const on = (event,fn) => document.addEventListener(event,fn,{signal:listeners.signal,passive:true})
     const current = new URL(location.pathname,location.origin)
     const matches = rule => {
+      if (!rule.url) return false
+      // The merchant's URL rule is evaluated locally. Query parameters never enter the page context.
+      if (rule.match_type === 'regex') {
+        try {
+          const pattern = new RegExp(rule.url, 'i')
+          return pattern.test(current.href) || pattern.test(current.pathname)
+        } catch { return false }
+      }
       if (rule.match_type === 'contains') return Boolean(rule.url) && current.href.includes(rule.url)
       if (!rule.url || !URL.canParse(rule.url,location.origin)) return false
       const target = new URL(rule.url,location.origin)
       return target.origin === current.origin && !target.search && target.pathname === current.pathname
     }
     if (ac?.enabled && !ac.admin_test_mode &&
-        !ac.ignore_pages?.some(r => r.enabled && (r.match_type === 'regex' || matches(r)))) {
+        !ac.ignore_pages?.some(r => r.enabled && matches(r))) {
       if (ac.welcome_enabled) later(800,() => show(format(ac.welcome_message)))
       if (ac.wakeup_enabled) idle.push([ac.wakeup_timeout * 1000,format(ac.wakeup_message)])
       if (ac.objection_slayer_enabled) {
-        const rules = (ac.objection_slayers || []).filter(rule => !rule.is_cb_mini && rule.message)
+        const rules = (ac.objection_slayers || []).filter(rule => rule.message && (!rule.is_cb_mini || discount))
         const first = type => rules.filter(type).sort((a,b) => a.priority-b.priority)[0]
         const chosen = (productId && first(r => r.type === 'target' && r.target === 'product' && r.target_id === productId))
-          || first(r => r.type === 'url' && r.match_type !== 'regex' && matches(r))
+          || (productId && first(r => r.type === 'target' && r.target === 'category' &&
+            categories.some(c=>c.id===r.target_id && c.productIds.includes(productId))))
+          || first(r => !r.is_cb_mini && r.type === 'url' && matches(r))
         if (chosen) later(chosen.timeout * 1000,() => show(format(chosen.message),chosen))
-        else if (productId && ac.nudge_os1_enabled && !ac.nudge_os1_ai_enabled)
-          later(ac.nudge_timeout * 1000,() => show(format(ac.nudge_sitewide_message)))
-        if (productId) for (const rule of rules) {
-          if (rule.type === 'all_products') later(rule.timeout * 1000,() => show(format(rule.message),rule))
+        else if (productId && ac.nudge_os1_enabled) {
+          const delay=ac.nudge_timeout*1000
+          let message
+          if(ac.nudge_os1_ai_enabled && productPrompt)later(Math.max(0,delay-4000),async()=>{
+            if(!canShow() || document.hidden)return
+            try{message=(await productPrompt(productId)).message}catch{/* Keep the merchant's message. */}
+          })
+          later(delay,()=>show(message||format(ac.nudge_sitewide_message)))
+        }
+        for (const rule of rules) {
+          if (productId && rule.type==='all_products' || rule.type==='all_pages' || rule.is_cb_mini && rule.type==='url' && matches(rule))
+            later(rule.timeout * 1000,() => show(format(rule.message),rule))
         }
       }
       if (ac.checkout_incentive_enabled) cartPrompt = ac

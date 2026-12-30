@@ -517,6 +517,7 @@ export function schedulerView(cfg) {
     var appointmentContext = _el('p', 'niwa-scheduler__appointment-context');
     appointmentContext.textContent = [
       service.name || service.label || '',
+      this.team.find(member => member.id === this.teamId)?.name,
       _formatFullDate(this.selectedDate),
       this.selectedSlot ? (this.selectedSlot.time || this.selectedSlot.label) : ''
     ].filter(Boolean).join(' · ');
@@ -541,6 +542,7 @@ export function schedulerView(cfg) {
       var input = _el('input', 'niwa-scheduler__input');
       input.type = spec.type;
       input.name = spec.key;
+      input.maxLength = spec.key === 'name' ? 100 : spec.key === 'phone' ? 40 : 254;
       input.autocomplete = spec.autocomplete;
       input.required = true;
       label.appendChild(input);
@@ -609,6 +611,7 @@ export function schedulerView(cfg) {
     badge.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"></path></svg>';
     step.appendChild(badge);
     step.appendChild(_el('p', 'niwa-scheduler__success-text', _text('bookingConfirmed', 'Your appointment is confirmed.')));
+    if (this.cfg.confirmationNote) step.appendChild(_el('p', 'niwa-scheduler__success-text', this.cfg.confirmationNote));
     this._swapStep('success', step);
   };
 

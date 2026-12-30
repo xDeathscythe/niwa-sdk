@@ -21,7 +21,7 @@ function name(button,label) {
 
 const elapsed = seconds => [Math.floor(seconds/60),seconds%60].map(n => String(n).padStart(2,'0')).join(':')
 
-export function voiceControls({api,el,panel,input,labels,locale,selected,receive,pollStaff}) {
+export function voiceControls({api,el,panel,input,labels,locale,selected,clientState,receive,pollStaff}) {
   const call = control(phone)
   const dictate = control(microphone)
   const bar = el('div','','voice')
@@ -91,12 +91,14 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
     if (!valid(session) || session.muted || session.processing || !session.id) return
     session.processing = true
     const t = labels()
-    const productId = session.productId
+    const page = session.page ?? selected()
     const revision = session.revision
     stage(session,t.voiceProcessing)
     try {
       if (session.mode === 'call') pollStaff()
-      const result = await api.voiceTurn({callId:session.id,pcm,productId,signal:session.abort.signal})
+      const client=session.mode==='call'?await clientState(page):undefined
+      if (!valid(session)) return
+      const result = await api.voiceTurn({callId:session.id,pcm,productId:page.productId,client,signal:session.abort.signal})
       if (!valid(session)) return
       const words = result.text?.trim()
       if (session.mode === 'dictate') {
@@ -109,7 +111,7 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
         input.setSelectionRange(draft.length,draft.length)
         return
       }
-      if (words || result.human || result.leadForm) receive(result,productId)
+      if (words || result.human || result.leadForm || result.actions?.length) await receive(result,()=>valid(session))
       if (!valid(session)) return
       if (result.human || result.leadForm) return finish()
       if (words && result.reply && !session.muted && revision === session.revision) {
@@ -155,16 +157,18 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
     stage(session,t.voiceConnecting)
     end.focus()
     try {
-      let sdp
+      let sdp,client
       if(session.realtime){
         const lost=()=>{if(current===session)finish(t.voiceFailed)}
         session.audio=session.fish?createVoiceSocket(lost):createVoicePeer(lost)
         if(session.fish)await session.audio.capture()
         else sdp=await session.audio.offer()
         if(!valid(session))return
-        session.productId=selected()
+        session.page=selected()
+        client=await clientState(session.page)
+        if(!valid(session))return
       }
-      const started = await api.voiceStart({locale:language.value,mode:session.mode,consent:true,sdp,...(session.fish && {origin:location.origin}),productId:session.productId})
+      const started = await api.voiceStart({locale:language.value,mode:session.mode,consent:true,sdp,...(session.fish && {origin:location.origin}),productId:session.page?.productId,client})
       if (!valid(session)) {
         void api.voiceEnd(started.callId).catch(() => {})
         return
@@ -185,13 +189,18 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
         if (!valid(session) || session.pinging) return
         session.pinging = true
         try {
-          const state=await api.voicePing(session.id,session.abort.signal,session.realtime ? session.after || 0 : undefined,session.fish ? session.audio.reports() : undefined)
+          const state=await api.voicePing(session.id,session.abort.signal,session.realtime ? session.after || 0 : undefined,session.fish ? session.audio.reports() : undefined,session.refresh)
+          session.refresh=undefined
           if(!valid(session))return
           if(session.fish)session.audio.carry(state.commands)
           for(const item of state.events || []){
+            if(item.seq<=(session.after||0))continue
             session.after=item.seq
-            receive(item.role==='user'?{text:item.text}:item.role==='assistant'?{reply:item.text}:item,session.productId)
+            await receive(item.role==='user'?{text:item.text}:item.role==='assistant'?{reply:item.text}:item,()=>valid(session))
+            if(!valid(session))return
             if(item.leadForm){finish();return}
+            if(item.actions?.some(a=>a.type==='add'||a.type==='set'))session.refresh=await clientState(session.page)
+            if(!valid(session))return
           }
         } catch {
           if (current === session) finish(t.voiceFailed)
@@ -202,7 +211,7 @@ export function voiceControls({api,el,panel,input,labels,locale,selected,receive
         await session.audio.answer(session.fish?started.setup:started.sdp)
       }else{
         session.audio = createVoiceAudio({
-          onSpeech:() => { if (valid(session)) session.productId = selected() },
+          onSpeech:() => { if (valid(session)) session.page = selected() },
           onLevel:level => { if (current === session) meter.value = level },
           onAudio:pcm => utterance(session,pcm),
           onError:() => { if (current === session) finish(t.voiceMicFailed) }

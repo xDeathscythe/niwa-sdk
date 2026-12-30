@@ -18,21 +18,27 @@ export interface SiteCart {
   checkout?(): unknown
 }
 export interface WidgetOptions extends NiwaOptions {
+  /** CSS selector of the element that should contain the chat instead of a floating launcher. */
+  target?:string
+  /** Set false to disable same-tab chat and cart continuity. */
+  sessionStorage?: boolean
   cart?: SiteCart
   onBook?: (bookingService?:string) => void
   locale?: string
   product?: string
   consent?: boolean
-  labels?: Partial<Record<'pay'|'free'|'showMore'|'added'|'cartFailed'|'cartUpdated'|'removed'|'opening'|'stay'|'notify'|'notified'|'required'|'invalidEmail'|'invalidPhone'|'consentRequired'|'choiceRequired'|'invalidNumber'|'bookingMeet'|'bookingReview'|'bookingUpdates'|'coupon'|'applyCode'|'couponError'|'download'|'subscription'|'categories'|'separate'|'source'|'launch'|'close'|'browse'|'cart'|'contact'|'message'|'send'|'loading'|'empty'|'add'|'out'|'details'|'book'|'choose'|'confirm'|'booked'|'holdTime'|'heldUntil'|'paymentHint'|'paymentPending'|'checkPayment'|'holdExpired'|'slotUnavailable'|'bookingCancelled'|'paymentUnknown'|'none'|'checkout'|'email'|'agree'|'saved'|'track'|'yes'|'no'|'failed'|'remove'|'more'|'less'|'handoff'|'waiting'|'human'|'retrying'|'delivery'|'pickup'|'country'|'subtotal'|'shipping'|'tax'|'total'|'retry'|'leadConsent'|'skip'|'leadDone'|'continue'|'service'|'select'|'available'|'options'|'view'|'saveCart'|'channel'|'localReminder'|'stopAnyTime'|'reminderConsent'|'cartSaved'|'stopReminders'|'remindersStopped'|'cartRestored'|'cartChanged'|'restoreFailed'|'reminderError'|'discount'|'shippingDiscount'|'voiceLanguage'|'voiceAuto'|'voiceConsent'|'realtimeConsent'|'dictateConsent'|'voiceListening'|'voiceMuted'|'voiceProcessing'|'voiceSpeaking'|'voiceDraftFull'|'voiceCall'|'voiceEnd'|'voiceDictate'|'voiceStop'|'voiceMicFailed'|'voiceConnecting'|'voiceEnded'|'voiceFailed'|'voiceMute'|'voiceUnmute',string>>
+  labels?: Partial<Record<'pay'|'free'|'showMore'|'added'|'cartFailed'|'cartUpdated'|'removed'|'opening'|'stay'|'notify'|'notified'|'required'|'invalidEmail'|'invalidPhone'|'consentRequired'|'choiceRequired'|'invalidNumber'|'bookingMeet'|'bookingReview'|'bookingUpdates'|'coupon'|'applyCode'|'couponError'|'download'|'subscription'|'categories'|'separate'|'source'|'launch'|'close'|'browse'|'cart'|'contact'|'message'|'send'|'loading'|'empty'|'add'|'out'|'details'|'book'|'choose'|'confirm'|'booked'|'holdTime'|'heldUntil'|'paymentHint'|'paymentPending'|'checkPayment'|'holdExpired'|'slotUnavailable'|'bookingCancelled'|'paymentUnknown'|'none'|'checkout'|'email'|'agree'|'saved'|'track'|'yes'|'no'|'failed'|'remove'|'more'|'less'|'handoff'|'waiting'|'human'|'retrying'|'delivery'|'pickup'|'country'|'subtotal'|'shipping'|'tax'|'total'|'retry'|'leadConsent'|'couponConsent'|'skip'|'leadDone'|'continue'|'service'|'select'|'available'|'options'|'view'|'saveCart'|'channel'|'localReminder'|'stopAnyTime'|'reminderConsent'|'cartSaved'|'stopReminders'|'remindersStopped'|'cartRestored'|'cartChanged'|'restoreFailed'|'reminderError'|'discount'|'shippingDiscount'|'voiceLanguage'|'voiceAuto'|'voiceConsent'|'realtimeConsent'|'dictateConsent'|'voiceListening'|'voiceMuted'|'voiceProcessing'|'voiceSpeaking'|'voiceDraftFull'|'voiceCall'|'voiceEnd'|'voiceDictate'|'voiceStop'|'voiceMicFailed'|'voiceConnecting'|'voiceEnded'|'voiceFailed'|'voiceMute'|'voiceUnmute',string>>
 }
 export interface Product {
   id: string; storeId: string; title: string; description: string; price: number; currency: string
+  regularPrice?:number; saleEndsAt?:string; gallery?:string[]
   image: string; imageAlt?: string; url: string; stock: number; kind: 'product' | 'service'; durationMinutes?: number; updatedAt: string; source?: string
   variant?: {groupId:string; options:Array<{name:string; value:string}>; sku?:string}
 }
 export interface Store {id: string; name: string; url: string; currency: string; policy: string}
 export interface Transaction {requestId: string; visitId?: string}
 export interface BookingRequest extends Transaction {
+  memberId?:string; name?:string; phone?:string; answers?:Record<string,string|boolean>; whatsAppConfirmation?:boolean; bookingLocale?:string
   productId:string; slot:string; email:string; expectedTotal?:number; forLeadForm?:boolean; bookingUpdates?:boolean; meetConsent?:true
 }
 export type Booking =
@@ -80,7 +86,7 @@ export interface VoiceSetup {url:string;token:string;session:Record<string,unkno
 export interface VoiceCommand {n:number;do:'result'|'say'|'note'|'typed';id?:string;text:string}
 export interface VoiceTurn {
   text:string; language:string; reply?:string; products?:Product[]; audio?:string
-  human?:boolean; leadForm?:boolean
+  human?:boolean; leadForm?:boolean; actions?:VisitorAction[]
 }
 export type Delivery = {method:'digital'} | {method:'pickup'} | {method:'ship';country:string;postalCode?:string}
 export interface DeliveryPolicy {pickup:boolean;zones:Array<{country:string;shipping:number;taxBps:number;minDays?:number;maxDays?:number;freeFrom?:number;rateBasis?:'weight'|'value';rates?:Array<{from:number;price:number}>}>;automaticTax?:boolean;currencyDisplay?:'symbol'|'code'|'name'}
@@ -114,12 +120,13 @@ export type VisitorAction =
   | {type:'page'; url:string; title:string}
   | {type:'booking'; productId?:string; offer?:Product}
   | {type:'notify'; product:string; email?:string}
-export interface ChatReply {reply:string; page?:string; source?:MerchantAnswer; products:Product[]; human?:boolean; leadForm?:boolean; actions?:VisitorAction[]
+export interface ChatReply {reply:string; page?:string; source?:MerchantAnswer; products:Product[]; human?:boolean; waiting?:boolean; paused?:boolean; leadForm?:boolean; actions?:VisitorAction[]
   /** Addresses in the reply that come from the owner's own data. Show any other foreign address as plain text. */
   links?:string[]}
 export interface ChatTurn {
+  locale?:string
   /** What this page can carry out, and its current cart. Leave `cart` out when the site's cart could not be read. Actions outside this list are never returned. */
-  client:{can:Array<'cart'|'site_cart'|'page'|'booking'|'notify'>; cart?:Cart['items']; service?:string}
+  client:{can:Array<'cart'|'site_cart'|'page'|'booking'|'notify'>; cart?:Cart['items']; service?:string; page?:string; group?:string}
   /** Abort it to cancel. A new message in the same session also replaces the running one. */
   signal?:AbortSignal
   /** Product cards and finished sentences while the answer is being written. The returned reply replaces them. */
@@ -131,19 +138,22 @@ export interface NiwaApi {
   catalog(): Promise<Catalog>
   enterPage(catalog:Catalog): Promise<boolean>
   product(id:string): Promise<Product>
+  related(id:string): Promise<Product[]>
   topic(index:number): Promise<{reply:string;page?:string;products:Product[]}>
   chat(message:string, productId?:string, turn?:ChatTurn): Promise<ChatReply>
-  voiceStart(input:{mode:'call'|'dictate';locale:string;consent:true;sdp?:string;origin?:string;productId?:string}):Promise<VoiceCall>
-  voiceTurn(input:{callId:string;pcm:string;productId?:string;signal?:AbortSignal}):Promise<VoiceTurn>
-  voicePing(callId:string,signal?:AbortSignal,after?:number,reports?:Array<Record<string,unknown>>):Promise<{active:true;commands?:VoiceCommand[];events?:Array<{seq:number;role?:'user'|'assistant';text?:string;products?:Product[];leadForm?:boolean}>}>
+  voiceStart(input:{mode:'call'|'dictate';locale:string;consent:true;sdp?:string;origin?:string;productId?:string;client?:ChatTurn['client']}):Promise<VoiceCall>
+  voiceTurn(input:{callId:string;pcm:string;productId?:string;client?:ChatTurn['client'];signal?:AbortSignal}):Promise<VoiceTurn>
+  voicePing(callId:string,signal?:AbortSignal,after?:number,reports?:Array<Record<string,unknown>>,client?:ChatTurn['client']):Promise<{active:true;commands?:VoiceCommand[];events?:Array<{seq:number;role?:'user'|'assistant';text?:string;products?:Product[];leadForm?:boolean;actions?:VisitorAction[]}>}>
   voiceEnd(callId:string):Promise<{ended:true}>
   handoff(after?:number): Promise<Handoff>
   replies(after?:number): Promise<Handoff>
   withdrawMeasurement(): Promise<void>
   track(type:'page_view'|'chat_open'|'bubble_shown'|'bubble_clicked'|'action_button_clicked'|'exit_shown'|'exit_opened'): Promise<unknown> | undefined
-  track(type:'product_view',productId:string): Promise<unknown> | undefined
+  track(type:'product_view'|'recommendation_impression',productId:string): Promise<unknown> | undefined
+  track(type:'product_checkout_click'): Promise<unknown> | undefined
   track(type:'add_to_cart',productId:string,quantity:number): Promise<unknown> | undefined
-  slots(id:string): Promise<{slots:string[]}>
+  slots(id:string,memberId?:string): Promise<{slots:string[]; members?:Array<{id:string;name:string}>; buffer?:number
+    form?:{askName:boolean;askPhone:boolean;confirmWhatsApp?:boolean;note:string;questions:Array<{id:string;label:string;type:'text'|'textarea'|'date'|'select'|'checkbox';required:boolean;options?:string[]}>}}>
   visit(input:{ref:string; productId?:string; consent:true}): Promise<{visitId:string}>
   lead(email:string,consent:true): Promise<unknown>
   askForProduct(input:{product:string;email:string;consent:true}): Promise<unknown>

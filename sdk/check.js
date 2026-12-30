@@ -2,18 +2,23 @@ import {endpoint} from './api.js'
 
 // Only an explicit check from the owner dashboard gets a receipt. Do not store the
 // fragment in a cookie or send page contents, visit IDs or the address back to Niwa.
-export const version='0.1.96'
+export const version='0.1.99'
 let pending
 export function captureCheck(){
   if(window.top!==window || !location.hash.startsWith('#niwa_check='))return
   const params=new URLSearchParams(location.hash.slice(1))
   const nonce=params.get('niwa_check'),store=params.get('niwa_store')
   const page=params.get('niwa_page')==='1'
-  if(params.size!==(page?3:2) || !store || !/^[\w-]{43}$/.test(nonce))return
+  const preview=params.get('niwa_conversion')==='1'
+  if(params.size!==(page||preview?3:2) || !store || !/^[\w-]{43}$/.test(nonce))return
   try{history.replaceState(history.state,'',location.origin+location.pathname+location.search)}
   catch{return}
   document.documentElement.dataset.niwaChecking=store
-  pending={nonce,store,page,until:Date.now()+120000}
+  pending={nonce,store,page,preview,until:Date.now()+120000}
+}
+
+export function conversionCheck(store){
+  if(pending?.store===store && pending.preview && pending.until>Date.now())return pending.nonce
 }
 
 export function installing(store){
@@ -21,7 +26,7 @@ export function installing(store){
 }
 
 export function reportCheck(options,merchant,host,launcher,panel,enabled,serviceId,wait=true){
-  if(!pending || pending.until<=Date.now() || merchant.id!==pending.store || !host.isConnected)return
+  if(!pending || pending.preview || pending.until<=Date.now() || merchant.id!==pending.store || !host.isConnected)return
   const target=new URL(merchant.url)
   if(target.origin!==location.origin)return
   const {nonce,page}=pending

@@ -105,7 +105,7 @@ export function extractSitePage(html,url){
     if(!menu&&!end){
       if(tag==='h1' && !page.h1)page.h1=publicLine(s,220)
       if(['h1','h2','h3'].includes(tag)||a.role==='heading')add(page.headings,s,220,10)
-      if(['p','li','blockquote','figcaption','dt','dd'].includes(tag))add(page.text,s,400,10)
+      if(['p','li','blockquote','figcaption','dt','dd'].includes(tag))add(page.text,s,400,40)
       if(tag==='button'||a.role==='button'||(tag==='a'&&a.href&&sitePath(a.href,url)))add(page.actions,s,100,8)
     }
     return s

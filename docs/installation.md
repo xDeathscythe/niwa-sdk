@@ -85,7 +85,7 @@ Use this option when the registered homepage sends an empty HTML shell and JavaS
 
 1. In your own project, mark one public `main` or `article` on each chosen page. Set `data-niwa-public` to that page's exact path, including its leading slash. Keep the marker off account pages, checkout, private previews and personalized content. Exclude any private section with `data-niwa-private`.
 2. Build the public site locally. Use the production output, typically `dist` for Vite or `out` for a Next.js static export. The optional preview uses the project's `playwright-core` and an installed Chrome or Playwright Chromium. Normal widget installation has no browser requirement.
-3. Run the preview from the project root. Replace the sample store, registered HTTPS origin and paths below. Use one `--page` per route, up to eight. Without this flag only `/` is inspected. Use paths without queries or fragments.
+3. Run the preview from the project root. Replace the sample store, registered HTTPS origin and paths below. Use one `--page` per route, up to 80. Without this flag only `/` is inspected. Use paths without queries or fragments.
 
 ```html
 <main data-niwa-public="/services">
@@ -102,7 +102,7 @@ The installer runs the local build in a fresh offline browser. It supplies only 
 
 To save the reviewed copy, repeat the preview command with `--write --approve-snapshot REVIEW_ID` using the review ID printed by that preview. If the selected text or destination changes, preview again. Repeat the preview command with `--check` to compare the current build with the saved file. This operation is separate from installing the widget or adding a shopping MCP connection.
 
-Rebuild and publish through your normal site release. Confirm the host serves `/.well-known/niwa-site.json` as JSON on the registered origin. Keep the file under 128 KiB. The file carries public text only. It grants no permission to edit the website or publish answers.
+Rebuild and publish through your normal site release. Confirm the host serves `/.well-known/niwa-site.json` as JSON on the registered origin. The snapshot can contain up to 80 pages and must fit within 1 MiB. The file carries public text only. It grants no permission to edit the website or publish answers.
 
 For removal, preview the following command without a build or browser. After reviewing the destination, repeat with the new `--write --approve-snapshot REVIEW_ID` and publish the site again. A changed or unrelated file is preserved.
 

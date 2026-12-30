@@ -13,17 +13,19 @@ const choices=['250','400'].map(size=>({
   variant:{groupId:'cup',options:[{name:'Volume',value:size+' ml'}]}
 }))
 const english=labels.en
+const lesson={id:'lesson',storeId:'studio',title:'Pottery lesson',kind:'service',source:'native',stock:1,durationMinutes:30,price:0,currency:'EUR'}
 
 import {silence,syntheticVoice} from './synthetic-voice.mjs'
 
-async function fixture(t,settings={}) {
+async function fixture(t,settings={},viewport={width:390,height:760}) {
   const browser=await chromium.launch({channel:process.env.NIWA_BROWSER || 'chrome',
     args:['--disable-background-networking','--use-fake-device-for-media-stream','--mute-audio']})
-  const page=await browser.newPage({viewport:{width:390,height:760}})
+  const dir=process.env.NIWA_VOICE_VIDEO
+  const page=await browser.newPage({viewport,...(dir && {recordVideo:{dir,size:viewport}})})
   page.setDefaultTimeout(6500)
   const state={limit:180,next:[],widget:{voice:{enabled:true,local:true,maxSeconds:180},...settings}}
   const sent=[],errors=[]
-  t.after(async()=>{await browser.close();assert.deepEqual(errors,[])})
+  t.after(async()=>{await page.context().close();await browser.close();assert.deepEqual(errors,[])})
   page.on('pageerror',e=>errors.push(e.message))
   await syntheticVoice(page)
   await page.route('**/*',async route=>{
@@ -34,7 +36,8 @@ async function fixture(t,settings={}) {
     if(op==='shop')return route.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><script defer src="/embed.js" data-store="studio"></script></html>'})
     const chat=chatFile(url.pathname)
     if(chat)return route.fulfill(chat)
-    if(op==='studio')return route.fulfill({json:{store:{name:'Studio'},widget:state.widget,products:choices,delivery:{pickup:true,zones:[]}}})
+    if(op==='studio')return route.fulfill({json:{store:{id:'studio',name:'Studio',currency:'EUR'},widget:state.widget,products:[...choices,lesson],delivery:{pickup:true,zones:[]}}})
+    if(op==='slots')return route.fulfill({json:{slots:['2030-01-01T10:00:00.000Z']}})
     if(req.method()!=='POST')return route.fulfill({body:''})
     const body=req.postDataJSON()
     sent.push({op,body})
@@ -118,6 +121,7 @@ test('dictation requires permission and appends editable unsent text to the exis
   assert.deepEqual(sent.map(c=>c.op),['voice-start','voice-turn','voice-end'])
   assert.equal(sent[0].body.mode,'dictate')
   assert.equal(sent[1].body.productId,product)
+  assert.equal(sent[1].body.client,undefined)
   await input.fill('My edited question')
   await click(english.send)
   await w.getByText('Text works').waitFor()
@@ -167,6 +171,44 @@ test('voice turns continue through silence, honor the exact variant and wait for
   assert.deepEqual(await media(),{opened:2,live:0,played:2})
   assert.equal(sent.filter(c=>c.op==='voice-end').length,1)
   assert.equal(sent.filter(c=>c.op==='chat'||c.op==='checkout').length,0)
+})
+
+for(const width of [360,1280])test('A spoken request updates the cart, offers cancellable navigation and opens the calendar at '+width,async t=>{
+  const {page,w,sent,state,media,talk,start}=await fixture(t,{},{width,height:800})
+  state.next.push(
+    {text:'Add two cups',reply:'Check the quantity here.',language:'en',audio:silence(),actions:[{type:'add',productId:product,quantity:2,offer:choices[0]}]},
+    {text:'Show delivery',reply:'Here it is.',language:'en',audio:silence(),actions:[{type:'page',url:base+'/delivery',title:'Delivery'}]},
+    {text:'Book a class',reply:'Choose a time.',language:'en',actions:[{type:'booking',productId:lesson.id,offer:lesson}]}
+  )
+  await start()
+  await talk()
+  await w.getByText(english.added,{exact:true}).waitFor()
+  assert.equal(await w.locator('.niwa-sdk-cart').textContent(),'Cart (2)')
+  await w.getByText(english.voiceListening,{exact:true}).waitFor()
+  await page.waitForTimeout(220)
+  await talk()
+  await w.locator('[data-code="sdk-stay"]').click()
+  await w.getByText(english.voiceListening,{exact:true}).waitFor()
+  for(const name of [english.voiceMute,english.voiceEnd]){
+    const control=w.getByRole('button',{name,exact:true})
+    const delta=await control.evaluate(button=>{
+      const box=button.getBoundingClientRect(),icon=button.querySelector('svg').getBoundingClientRect()
+      const log=button.getRootNode().host.parentElement.getBoundingClientRect()
+      return Math.max(log.top-box.top,box.bottom-log.bottom,Math.abs(box.width-box.height),
+        Math.abs((icon.left-box.left)-(icon.top-box.top)),Math.abs((box.bottom-icon.bottom)-(icon.top-box.top)))
+    })
+    assert.ok(delta<=.7,name+' must stay visible and centered, error '+delta)
+  }
+  await page.waitForTimeout(220)
+  await talk()
+  await w.locator('.niwa-scheduler__step--date').waitFor()
+  const turns=sent.filter(c=>c.op==='voice-turn').map(c=>c.body.client)
+  assert.deepEqual(turns[0],{can:['cart','page','booking','notify'],cart:[]})
+  assert.deepEqual(turns[1].cart,[{productId:product,quantity:2}])
+  assert.equal((await media()).live,0)
+  assert.equal(sent.some(c=>c.op==='book'||c.op==='checkout'),false)
+  assert.equal(new URL(page.url()).pathname,'/shop')
+  if(process.env.NIWA_VOICE_VIDEO)await page.waitForTimeout(1000)
 })
 
 test('a late start is closed without accessing the microphone and hidden pages release tracks',async t=>{

@@ -42,10 +42,11 @@ export function createNiwa(options,visible=()=>true) {
     }
   }
   async function request(path, body, signal) {
+    if(options.preview && body && path!=='/conversion-preview')throw Error('Preview')
     const timeout = AbortSignal.timeout(path === '/voice-turn' ? 120000 : path === '/voice-start' ? 40000 : ['/chat','/lead-answer','/ask'].includes(path) ? 60000 : 20000)
     const response = await fetch(root + path, {
       mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error',
-      cache: 'no-store', keepalive:path === '/voice-end' || path === '/measurement-stop',
+      cache: 'no-store', keepalive:path === '/voice-end' || path === '/measurement-stop' || path === '/events' && body.type === 'product_checkout_click',
       signal:signal && AbortSignal.any ? AbortSignal.any([timeout,signal]) : signal || timeout,
       ...body && {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body)}
     })
@@ -84,26 +85,32 @@ export function createNiwa(options,visible=()=>true) {
   }
   return {
     catalog: () => request(''),
+    preview: nonce=>request('/conversion-preview',{nonce}),
     enterPage: tests.enterPage,
     slotTests: tests.slot,
     product: id => request('/products/' + encodeURIComponent(id)),
+    related: id => request('/products/' + encodeURIComponent(id) + '/related'),
     askMerchant: ({productIds,question}) => request('/ask',{productIds,question}),
     topic: topic => request('/chat',{topic,session}),
-    chat: (message, productId, turn) => turn
+    chat: (message, productId, turn) => options.preview?Promise.resolve({reply:'Preview',products:[]}):turn
       ? sendChat(root+'/chat',{message,session,productId,client:turn.client},turn)
       : request('/chat', {message, session, productId}),
     get session() { return session },
-    voiceStart: ({locale,mode,consent,sdp,origin,productId}) => {
+    capture: fields=>leadRequest('/capture',fields,fields),
+    productPrompt: (productId,locale)=>request('/product-prompt',{session,productId,locale}),
+    offerAnswer: (message,locale)=>request('/coupon-answer',{session,message,locale}),
+    coupon: fields=>request('/coupon',{...fields,session}),
+    voiceStart: ({locale,mode,consent,sdp,origin,productId,client}) => {
       if (consent !== true || !['call','dictate'].includes(mode)) throw new TypeError('Choose a voice mode and obtain permission')
-      return request('/voice-start',{session,locale,mode,consent,...(sdp && {sdp}),...(origin && {origin}),...((sdp || origin) && {productId})})
+      return request('/voice-start',{session,locale,mode,consent,...(sdp && {sdp}),...(origin && {origin}),...((sdp || origin) && {productId,client})})
     },
-    voiceTurn: ({callId,pcm,productId,signal}) => {
+    voiceTurn: ({callId,pcm,productId,client,signal}) => {
       if (typeof callId !== 'string' || !callId || typeof pcm !== 'string' || pcm.length < 12800 || pcm.length > 853336)
         throw new TypeError('Invalid voice input')
-      return request('/voice-turn',{session,callId,turnId:crypto.randomUUID(),pcm,productId},signal)
+      return request('/voice-turn',{session,callId,turnId:crypto.randomUUID(),pcm,productId,client},signal)
     },
-    voicePing: async (callId,signal,after,reports) => {
-      const result = await request('/voice-ping',{session,callId,after,...(reports?.length && {reports})},signal)
+    voicePing: async (callId,signal,after,reports,client) => {
+      const result = await request('/voice-ping',{session,callId,after,client,...(reports?.length && {reports})},signal)
       if (result.active !== true) throw new Error('Voice session inactive')
       return result
     },
@@ -116,8 +123,9 @@ export function createNiwa(options,visible=()=>true) {
       if(globalThis.navigator?.doNotTrack==='1' || globalThis.navigator?.globalPrivacyControl)
         return withdrawMeasurement().catch(()=>undefined)
       if (!visible())return
-      if (!['page_view','chat_open','product_view','add_to_cart','bubble_shown','bubble_clicked','action_button_clicked','exit_shown','exit_opened'].includes(type)) return
-      if ((type === 'product_view' || type === 'add_to_cart') &&
+      const productEvent=['product_view','add_to_cart','recommendation_impression'].includes(type)
+      if (!productEvent && !['page_view','chat_open','product_checkout_click','bubble_shown','bubble_clicked','action_button_clicked','exit_shown','exit_opened'].includes(type)) return
+      if (productEvent &&
         (typeof productId !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,62}$/.test(productId))) return
       if (type === 'add_to_cart' && (!Number.isInteger(quantity) || quantity < 1 || quantity > 999)) return
       const campaign = {}
@@ -148,7 +156,7 @@ export function createNiwa(options,visible=()=>true) {
           measurementSent=true
         }
       }
-      if (type === 'product_view' || type === 'add_to_cart') body.productId = productId
+      if (productEvent) body.productId = productId
       if (type === 'add_to_cart') body.quantity = quantity
       return request('/events',body).catch(() => undefined)
     },
@@ -167,7 +175,7 @@ export function createNiwa(options,visible=()=>true) {
     leadStart: input => leadRequest('/lead-start',input),
     leadStatus: input => leadRequest('/lead-status',input),
     leadAnswer: input => leadRequest('/lead-answer',input,{questionId:input.questionId,answer:input.answer}),
-    slots: id => request('/slots?productId=' + encodeURIComponent(id)),
+    slots: (id,memberId) => request('/slots?productId=' + encodeURIComponent(id)+(memberId?'&memberId='+encodeURIComponent(memberId):'')),
     get savedCartActive() { return active },
     saveCart: ({items,consent,locale,email,phone,testId}) => {
       if (consent !== true || !items?.length) throw new Error('Consent and a nonempty cart are required')
@@ -187,10 +195,11 @@ export function createNiwa(options,visible=()=>true) {
     checkout: ({items, delivery, coupon, expectedTotal, requestId, visitId}) => price('/checkout', {
       ...cartInput({items,delivery,coupon}), expectedTotal, requestId, visitId, ...link
     }),
-    book: async ({productId, slot, email, requestId, visitId, forLeadForm, expectedTotal, bookingUpdates, meetConsent}) => {
+    book: async ({productId, slot, email, memberId, name, phone, answers, whatsAppConfirmation, bookingLocale, requestId, visitId, forLeadForm, expectedTotal, bookingUpdates, meetConsent}) => {
       if (expectedTotal !== undefined && (!Number.isSafeInteger(expectedTotal) || expectedTotal < 0))
         throw new TypeError('Use an integer service price in minor units')
-      const result = await request('/book', {productId, slot, email, requestId, visitId, expectedTotal,
+      const result = await request('/book', {productId, slot, email, memberId, name, phone, answers, requestId, visitId, expectedTotal,
+        ...(whatsAppConfirmation===true&&{whatsAppConfirmation:true,bookingLocale}),
         ...link,leadFormSession:forLeadForm === true ? session : undefined,...(bookingUpdates===true && {bookingUpdates:true}),
         ...(meetConsent===true && {meetConsent:true})})
       if (typeof result?.id !== 'string' || !result.id || !['confirmed','cancelled','expired','pending_payment'].includes(result.status))

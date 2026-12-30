@@ -1,11 +1,11 @@
 import {priceLabel} from './api.js'
 
-export async function loadTimes(api,productId,select,locale,t) {
-  const {slots} = await api.slots(productId)
+export async function loadTimes(api,productId,select,locale,t,memberId) {
+  const {slots,members,form} = await api.slots(productId,memberId)
   const formatter = new Intl.DateTimeFormat(locale,{dateStyle:'medium',timeStyle:'short'})
   select.replaceChildren(new Option(slots.length ? t.choose : t.none,''))
   for (const slot of slots) select.add(new Option(formatter.format(new Date(slot)),slot))
-  return slots
+  return {slots,members,form}
 }
 
 // Only a free reservation on an invitation-enabled calendar adds a guest to Google Meet.
@@ -16,7 +16,7 @@ export function bookingNotice(commerce,item) {
 }
 
 // Both forms keep the submitted details in memory until the store reports a final status.
-export function bookingStep({el,api,t,visit,locale,pin,commerce}, {fields,owner,time,email,next,service,update,lead}) {
+export function bookingStep({el,api,t,visit,locale,pin,commerce}, {fields,owner,time,email,next,service,update,lead,refresh,details}) {
   const updates=el('input')
   const label=el('label','','booking-updates')
   const controls = [...fields.children]
@@ -74,6 +74,7 @@ export function bookingStep({el,api,t,visit,locale,pin,commerce}, {fields,owner,
         next.textContent = t.checkPayment
       }
       request = {productId:item.id,slot:time.value,email:email.value,requestId:crypto.randomUUID(),
+        ...details?.(),
         ...(mode==='bookingMeet' && updates.checked && {meetConsent:true}),
         expectedTotal:item.price || undefined,bookingUpdates:mode === 'bookingUpdates' && updates.checked,forLeadForm:!!lead,visitId:await visit()}
     }
@@ -94,7 +95,7 @@ export function bookingStep({el,api,t,visit,locale,pin,commerce}, {fields,owner,
         update(current)
         notice()
         next.textContent = current.price > 0 ? t.holdTime : t.confirm
-        await loadTimes(api,item.id,time,locale,t)
+        await refresh()
         return
       }
       if (!hold) throw error

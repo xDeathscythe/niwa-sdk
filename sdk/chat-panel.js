@@ -8,12 +8,13 @@ export function el(tag,text,className){
   return node
 }
 
+export const pillSpacing=`--r:calc(var(--py) + .5lh);border-radius:var(--r);padding:var(--py) calc(var(--px) + var(--r) * (1 - pi / 4))`
 const cartStyle=`
 :host{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;padding:0 12px!important;margin:2px 0 8px!important;background:none!important;border:0!important}
 section,.row,.delivery,.reminder{margin:0}
 section{display:grid;gap:12px;padding:14px;border:0;border-radius:18px;background:var(--niwa-product-panel-bg,#fff);backdrop-filter:blur(18px)}
-.row button,.row button::before,.row button::after{all:revert-layer}
-button,a.button{min-height:36px;padding:8px 14px;border:0;border-radius:999px;background:var(--niwa-product-control-bg,#fff);color:inherit;font:600 12.5px/1.3 var(--niwa-font-family,system-ui);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.row button::before,.row button::after{content:none}
+button,a.button,.row button{width:auto;height:auto;min-height:36px;--py:max(.5em,18px - .5lh);--px:1em;${pillSpacing};border:0;background:var(--niwa-product-control-bg,#fff);color:inherit;font:600 12.5px/1.3 var(--niwa-font-family,system-ui);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 button.primary{background:#5542bf;color:#fff}
 .solid button.primary{background:var(--niwa-product-primary-bg);color:var(--niwa-product-primary-text)}
 button:disabled{opacity:.55;cursor:default}
@@ -22,7 +23,7 @@ p{margin:0;color:var(--niwa-product-muted,currentColor)}
 .line{display:grid;grid-template-columns:44px 1fr auto;gap:4px 12px;align-items:center}
 .line img{width:44px;height:44px;margin:0;object-fit:cover;border-radius:10px;grid-row:span 2}
 .line .steps{display:flex;align-items:center;gap:10px;grid-column:2/4}
-.line .steps button{width:30px;height:30px;min-height:0;padding:0;font-size:15px}
+.line .steps button{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;font-size:15px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .delivery{display:grid;gap:10px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);padding-top:12px}
 .delivery label{display:grid;gap:6px}
@@ -39,7 +40,7 @@ input::placeholder{color:inherit;opacity:.7}
 .voice .row{justify-content:flex-end;gap:10px}
 .voice meter{flex:1;max-width:110px}
 .voice button svg{width:18px;height:18px}
-.voice .voice-button{width:36px;height:36px;padding:0}
+.voice .voice-button{width:36px;height:36px;padding:0;border-radius:50%;flex:none}
 .voice .voice-end{background:#b32140;color:#fff}
 `
 

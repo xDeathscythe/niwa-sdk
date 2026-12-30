@@ -46,18 +46,27 @@ export function siteCart(adapter){
   }
 }
 
-// One page change the visitor asked for keeps the conversation and the cart of this tab. The same note carries them over when
-// a site mounts the chat again. It stays until a mounted chat has taken it over, because a mount can be undone at once.
+// Only the active tab continues the conversation. No cart-reminder grant, contact fields or analytics IDs.
 const key=store=>'niwa_resume_'+store
 export function keepVisit(store,visit){
-  try{sessionStorage.setItem(key(store),JSON.stringify({...visit,at:Date.now()}))}catch{/* The page opens without the chat history. */}
+  try{
+    const prior=JSON.parse(sessionStorage.getItem(key(store))||'null')
+    if(prior && JSON.stringify({...visit,at:prior.at})===JSON.stringify(prior))return
+    sessionStorage.setItem(key(store),JSON.stringify({...visit,at:Date.now()}))
+  }catch{/* The page opens without the chat history. */}
 }
 export function takeVisit(store){
   try{
     const visit=JSON.parse(sessionStorage.getItem(key(store))||'null')
-    if(visit && Date.now()-visit.at<60000 && /^[0-9a-f-]{36}$/.test(visit.session))
-      return {session:visit.session,open:visit.open===true,measured:visit.measured===true,cart:lines(visit.cart),thread:(Array.isArray(visit.thread)?visit.thread:[]).filter(m=>typeof m?.text==='string').slice(-12)}
-  }catch{/* A blocked or edited store starts a new conversation. */}
+    const age=Date.now()-visit?.at
+    if(visit && age>=0 && age<43200000 && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visit.session))
+      return {session:visit.session,open:visit.open===true,measured:visit.measured===true,cart:lines(visit.cart),
+        coupon:typeof visit.coupon?.code==='string' && /^[\p{L}\p{M}\p{N}_-]{1,48}$/u.test(visit.coupon.code) &&
+          Date.parse(visit.coupon.expiresAt)>Date.now()?visit.coupon:undefined,
+        unlocked:visit.unlocked===true,staff:visit.staff===true,cursor:Number.isSafeInteger(visit.cursor)?visit.cursor:0,
+        thread:(Array.isArray(visit.thread)?visit.thread:[]).filter(m=>typeof m?.text==='string').slice(-12)}
+    if(visit)dropVisit(store)
+  }catch{dropVisit(store)}
 }
 export function dropVisit(store){
   try{sessionStorage.removeItem(key(store))}catch{/* Nothing was kept. */}

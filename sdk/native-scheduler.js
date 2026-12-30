@@ -123,11 +123,16 @@ export function mountScheduler({host,base,store,locale,options={},config={},data
     this.selectedDate=''
     this._setBusy(true,i18n.loadingAvailability)
     try{
-      const {slots,offer,name}=direct ? await direct.calendar() : await post(root,'/availability',{month,timeZone},req.signal)
+      const {slots,offer,name,members}=direct ? await direct.calendar(this.teamId) : await post(root,'/availability',{month,timeZone},req.signal)
       if(req.signal.aborted||this!==active)return
       if(direct){
         this.offer=offer
         this._service().name=name
+        this.team=members??[]
+        if(this.teamId&&!this.team.some(m=>m.id===this.teamId)){
+          this.teamId=''
+          return this._loadMonth(direct.copy.slotUnavailable)
+        }
       }
       this.days=byDate(slots.filter(s=>!accepted.has(s)),month,local)
       this._setBusy(false,'')
@@ -168,16 +173,23 @@ export function mountScheduler({host,base,store,locale,options={},config={},data
     this._setBusy(true,i18n.loadingTimes)
     try{
       if(direct){
-        const {slots,offer,notice}=await direct.calendar()
+        const {slots,offer,notice,form}=await direct.calendar(this.teamId)
         if(req.signal.aborted||this!==active)return
         if(!slots.includes(slot) || offer.price!==this.offer.price || offer.currency!==this.offer.currency ||
           offer.title!==this.offer.title || offer.durationMinutes!==this.offer.durationMinutes)
           return this._loadMonth(direct.copy.slotUnavailable)
         this.approval={slot,offer,notice,expiresAt:new Date(Date.now()+300000).toISOString()}
-        this.cfg.customFields=[{type:'checkbox',id:'confirm',label:notice==='bookingMeet'?direct.copy.bookingMeet:direct.consent,required:true}]
+        this.cfg.contactFields=[...(form?.askName?['name']:[]),...(form?.askPhone?['phone']:[]),'email']
+        this.cfg.customFields=[...(form?.questions??[]),{type:'checkbox',id:'confirm',label:notice==='bookingMeet'?direct.copy.bookingMeet:direct.consent,required:true}]
+        this.cfg.confirmationNote=form?.note
+        if(form?.confirmWhatsApp)this.cfg.customFields.push({type:'checkbox',id:'whatsapp',label:direct.copy.confirmWhatsApp})
         if(notice==='bookingUpdates')this.cfg.customFields.push({type:'checkbox',id:'updates',label:direct.copy.bookingUpdates})
         this._setBusy(false,'')
         this._showContactStep()
+        if(form?.confirmWhatsApp){
+          const fields=this.content.querySelector('form').elements
+          fields.phone.addEventListener('input',()=>{fields.booking_field_whatsapp.checked=false})
+        }
         if(notice==='bookingMeet'){
           const fields=this.content.querySelector('form').elements
           fields.email.addEventListener('input',()=>{fields.booking_field_confirm.checked=false})
@@ -213,7 +225,7 @@ export function mountScheduler({host,base,store,locale,options={},config={},data
       view.destroy()
       if(options.booked)options.booked(slot)
       else if(!view.options.overlay)native.MorphController?.close()
-    },1600)
+    },view.cfg.confirmationNote?Math.max(5000,view.cfg.confirmationNote.length*55):1600)
   }
 
   async function checkBooking(view){
@@ -246,7 +258,7 @@ export function mountScheduler({host,base,store,locale,options={},config={},data
     if(!approval || approval.slot!==this.selectedSlot.start_at || Date.parse(approval.expiresAt)<=Date.now())
       return this._loadMonth(direct?direct.copy.slotUnavailable:copy.stale)
     if(direct){
-      direct.begin(this,email,custom_fields)
+      direct.begin(this,email,custom_fields,name,phone)
       return checkBooking(this)
     }
     this.approval=null

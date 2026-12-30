@@ -35,14 +35,14 @@ async function read(response,onPreview){
 }
 
 // The request ID stays the same on every try, so the Hub returns the running or finished turn instead of starting another.
-export async function sendChat(url,body,{signal,onPreview}={}){
+export async function sendChat(url,body,{signal,onPreview,locale}={}){
   const payload=JSON.stringify({...body,requestId:crypto.randomUUID()})
   const deadline=AbortSignal.timeout(90000)
   const stop=signal && AbortSignal.any?AbortSignal.any([deadline,signal]):signal||deadline
   for(let attempt=0;;attempt++){
     try{
       const response=await fetch(url,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
-        cache:'no-store',headers:{'Content-Type':'application/json'},body:payload,signal:stop})
+        cache:'no-store',headers:{'Content-Type':'application/json',...(locale && {'Accept-Language':locale})},body:payload,signal:stop})
         .catch(error=>{throw Object.assign(error,{dropped:true})})
       return await read(response,onPreview).catch(error=>{
         throw error.status?error:Object.assign(error,{dropped:true})

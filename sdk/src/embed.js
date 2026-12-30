@@ -12,10 +12,11 @@ const chat = new URL(typeof NIWA_CHAT === 'string' ? NIWA_CHAT : '/niwa-chat.js'
 const mountNiwa = options => mountVisitor({...options,shop:true},() => import(chat))
 window.Niwa = {mountNiwa, createNiwa, priceLabel, groupOffers, offerName, offerCard}
 if (script?.dataset.store) {
-  const {store, locale, product, analyticsConsent} = script.dataset
+  const {store, locale, product, analyticsConsent, target} = script.dataset
   const start = () => {
-    window.Niwa.widget = mountNiwa({base:new URL(script.src).origin, store, locale, product, analyticsConsent:analyticsConsent === 'true'})
+    window.Niwa.widget = mountNiwa({base:new URL(script.src).origin, store, locale, product, target, analyticsConsent:analyticsConsent === 'true',
+      sessionStorage:script.dataset.sessionStorage!=='false'})
   }
-  if (document.body) start()
+  if (document.body && (!target || document.readyState!=='loading')) start()
   else document.addEventListener('DOMContentLoaded', start, {once:true})
 }
