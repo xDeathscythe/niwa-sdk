@@ -129,11 +129,11 @@ test('The snapshot command stays separate from the installer server and refuses 
     [...preview,'--install-mcp','--allow-write'],[...preview,'--app','auto'],['--preview-dist','../dist'],
     [...preview,'--page','//test.example'],[...preview,'--page','/calendar?q=x'],[...preview,'--page','/x#y'],
     [...preview,'--page','/%2Ftest'],[...preview,'--page','/../secret'],[...preview,'--page','/x','--page','/x'],
-    [...preview,...Array.from({length:9},(_,i)=>['--page','/p'+i]).flat()],
+    [...preview,...Array.from({length:81},(_,i)=>['--page','/p'+i]).flat()],
     ['--remove'],[...preview,'--remove'],[...preview,'--approve-snapshot','x'],preview,
   ])await assert.rejects(cli(...args),e=>!e.stdout.includes('private-note')&&!e.stderr.includes('private-note'))
   assert.equal(await read(),'{"owner":"private-note"}')
-  await put(output,' '.repeat(131073))
+  await put(output,' '.repeat(1024*1024+1))
   await assert.rejects(cli('--remove'),/size limit/)
   await rm(join(cwd,output))
   await symlink(join(cwd,'dist'),join(cwd,'linked'),'junction')
