@@ -90,7 +90,8 @@ test('The original chat shows early text once, replaces a running answer and car
   const asked=chats.length
   await send('One mug')
   await host.getByText('This did not go through. Check your cart: Mug').waitFor()
-  await host.getByText('Here you go.').waitFor()
+  assert.equal(await host.getByText('Here you go.').count(),0)
+  assert.equal(await host.locator('[data-code="sdk-checkout"]').count(),0)
   assert.equal(chats.length,asked+1)
   assert.deepEqual(chats.at(-1).client.cart,[])
   await page.evaluate(()=>{stuck=false})
