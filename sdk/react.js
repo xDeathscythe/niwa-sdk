@@ -18,8 +18,10 @@ export function Niwa({base, store, locale, consent, analyticsConsent, sessionSto
     const widget = mountNiwa({base, store, locale, consent, analyticsConsent, sessionStorage, target, product,
       labels: words && JSON.parse(words), measurement: ids && JSON.parse(ids),
       onBook: books ? (...args) => latest.current.onBook?.(...args) : undefined,
-      cart: connected === null ? undefined : Object.fromEntries(connected.split(',').filter(Boolean)
-        .map(name => [name, (...args) => latest.current.cart[name](...args)]))})
+      cart: connected === null ? undefined : {
+        get recovery(){return latest.current.cart?.recovery},
+        ...Object.fromEntries(connected.split(',').filter(Boolean)
+          .map(name => [name, (...args) => latest.current.cart[name](...args)]))}})
     mounted.current = {widget, product}
     return () => {
       mounted.current = null

@@ -109,13 +109,15 @@ test('The page opens only its own address, the visitor can stay, and the convers
 
 test('Checkout review, the calendar and the product request use the forms the visitor already knows',async t=>{
   const {posts,script,visit,errors}=await fixture(t)
-  const {w,send}=await visit()
+  const {w,send,page}=await visit()
   const act=(...actions)=>script.push((res,body,json)=>json({reply:'Sure.',products:[],actions})??true)
   act({type:'add',productId:'cup',quantity:1,offer:cup},{type:'checkout'})
   await send('Buy a cup')
   await w.getByRole('button',{name:'Continue to payment'}).waitFor()
-  act({type:'booking',productId:'lesson',offer:lesson})
+  const slots=page.waitForRequest(req=>new URL(req.url()).pathname.endsWith('/slots'))
+  act({type:'booking',productId:'lesson',offer:lesson,memberId:'b'})
   await send('Book a lesson')
+  assert.equal(new URL((await slots).url()).searchParams.get('memberId'),'b')
   await w.locator('.niwa-scheduler__step--date').waitFor()
   await w.locator('.niwa-scheduler__close').click()
   act({type:'notify',product:'Green cup',email:'visitor@example.org'})
@@ -193,7 +195,8 @@ test('A strange, failing or half-working site cart never stops the question and 
       read:()=>{fail('read');return lines.map(l=>({...l}))},
       add:(p,quantity)=>{log.push(['add',p.id,quantity]);fail('add');lines.push({productId:p.id,quantity});fail('add after')},
       update:(line,quantity)=>{log.push(['update',line.productId,quantity]);fail('update');lines.find(l=>l.productId===line.productId).quantity=quantity},
-      remove:line=>{log.push(['remove',line.productId])}}})`)})
+      remove:line=>{log.push(['remove',line.productId])},
+      checkout:()=>log.push(['checkout'])}})`)})
   const {page,w,send}=await site.visit()
   const act=(...actions)=>site.script.push((res,body,json)=>json({reply:'Sure.',products:[],actions})??true)
   const breaks=name=>page.evaluate(value=>{broken=value;log.length=0},name)
@@ -207,15 +210,24 @@ test('A strange, failing or half-working site cart never stops the question and 
   await w.getByText('Sure.').waitFor()
   assert.equal('cart' in site.chats.at(-1).client,false)
 
-  // One of two changes fails. The answer and the finished change stay, and nothing is sent again.
+  // A rejected second write must suppress both a premature answer and a dependent checkout.
   await breaks('update')
-  act({type:'add',productId:'mug',quantity:1,offer:imported},{type:'set',productId:'cup',quantity:3,offer:cup})
+  act({type:'add',productId:'mug',quantity:1,offer:imported},{type:'set',productId:'cup',quantity:3,offer:cup},{type:'checkout'})
   await send('A mug and three cups')
   await w.getByText(failed+': Cup',{exact:true}).waitFor()
   await w.getByText('Added to cart').waitFor()
   assert.deepEqual(await page.evaluate(()=>log),[['add','mug',1],['update','cup',3]])
   assert.equal(site.chats.length,3)
+  assert.equal(await w.getByText('Sure.',{exact:true}).count(),1)
+  assert.equal(await w.getByRole('button',{name:'Continue to payment'}).count(),0)
   assert.equal(await w.getByText('0x7f').count(),0)
+
+  // A resolved promise alone does not confirm removal.
+  act({type:'set',productId:'cup',quantity:0,offer:cup},{type:'checkout'})
+  await send('Remove the cup and pay')
+  await w.getByText(failed+': Cup',{exact:true}).nth(1).waitFor()
+  assert.equal(await w.getByText('Removed from cart').count(),0)
+  assert.equal(await w.getByRole('button',{name:'Continue to payment'}).count(),0)
 
   // The site saved the line and reported an error anyway. Its cart decides.
   await page.evaluate(()=>{lines=lines.filter(l=>l.productId!=='mug')})
@@ -223,6 +235,6 @@ test('A strange, failing or half-working site cart never stops the question and 
   act({type:'add',productId:'mug',quantity:1,offer:imported})
   await send('The mug again')
   await w.getByText('Added to cart').nth(1).waitFor()
-  assert.equal(await w.getByText(failed).count(),1)
+  assert.equal(await w.getByText(failed).count(),2)
   assert.deepEqual(site.errors,[])
 })

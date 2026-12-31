@@ -5,13 +5,14 @@ import {labels as calendarLabels} from './native-scheduler-labels.js'
 
 function appointment(context,q,fields,next,error) {
   const {api,products,t,locale,el,owner} = context
-  const available = products.filter(p => p.kind === 'service' && p.stock > 0 && (!p.source || p.source === 'native'))
-  const matching = available.filter(p => q.appointment?.service_ids?.includes(p.id))
+  const {service_ids:services=[],team_member_ids:allowed=[]}=q.appointment??{}
+  const available = products.filter(p => p.kind === 'service' && p.stock > 0 && (!p.source || p.source === 'native') &&
+    (!services.length || services.includes(p.id)))
   const service = el('select')
   service.required = true
   service.setAttribute('aria-label',t.service)
   service.add(new Option(t.service,''))
-  for (const p of matching.length ? matching : available)
+  for (const p of available)
     service.add(new Option(p.title + ' · ' + priceLabel(p,locale),p.id))
   const time = el('select')
   time.required = true
@@ -76,11 +77,18 @@ function appointment(context,q,fields,next,error) {
     if (!service.value) return
     service.disabled = member.disabled = true
     try {
-      const {slots,members=[],form} = await loadTimes(api,service.value,time,locale,t,member.value||undefined)
-      const picked=member.value
-      member.replaceChildren(new Option(copy.anyAvailable,''))
-      for(const m of members)member.add(new Option(m.name,m.id,false,m.id===picked))
-      member.hidden=!members.length
+      const picked=member.value||allowed[0]
+      const {slots,members=[],form} = await loadTimes(api,service.value,time,locale,t,picked)
+      const eligible=allowed.length?members.filter(m=>allowed.includes(m.id)):members
+      member.replaceChildren()
+      if(!allowed.length)member.add(new Option(copy.anyAvailable,''))
+      for(const m of eligible)member.add(new Option(m.name,m.id,false,m.id===picked))
+      member.hidden=!eligible.length
+      if(allowed.length && !eligible.length){
+        time.replaceChildren(new Option(t.none,''))
+        return
+      }
+      if(member.value!==(picked??''))return await refresh()
       questions(form)
       time.disabled = next.disabled = !slots.length
     } catch (e) {

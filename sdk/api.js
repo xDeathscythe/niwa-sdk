@@ -124,15 +124,16 @@ export function createNiwa(options,visible=()=>true) {
         return withdrawMeasurement().catch(()=>undefined)
       if (!visible())return
       const productEvent=['product_view','add_to_cart','recommendation_impression'].includes(type)
-      if (!productEvent && !['page_view','chat_open','product_checkout_click','bubble_shown','bubble_clicked','action_button_clicked','exit_shown','exit_opened'].includes(type)) return
+      if (!productEvent && !['page_view','chat_open','product_checkout_click','bubble_shown','bubble_clicked','action_button_clicked','exit_shown','exit_opened','engaged_view','blog_read','scroll_depth'].includes(type)) return
+      if(type==='scroll_depth' && (!Number.isInteger(quantity) || quantity<50 || quantity>100))return
       if (productEvent &&
         (typeof productId !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,62}$/.test(productId))) return
       if (type === 'add_to_cart' && (!Number.isInteger(quantity) || quantity < 1 || quantity > 999)) return
       const campaign = {}
       const params = new URLSearchParams(location.search)
-      for (const field of ['source','medium','campaign']) {
+      for (const field of ['source','medium','campaign','term','content']) {
         const value = params.get('utm_' + field)?.trim()
-        if (value && value.length <= (field === 'campaign' ? 191 : 80) && /^[\p{L}\p{M}\p{N} ._-]+$/u.test(value))
+        if (value && value.length <= (field === 'source'||field === 'medium' ? 80 : 191) && /^[\p{L}\p{M}\p{N} ._-]+$/u.test(value))
           campaign[field] = value
       }
       let path = '/'
@@ -145,6 +146,15 @@ export function createNiwa(options,visible=()=>true) {
         campaign:Object.keys(campaign).length ? campaign : undefined
       }
       if(type==='page_view' && !withdrawn && options.measurement){
+        if(options.measurement.clickIds?.consent===true){
+          for(const name of ['gclid','gbraid','wbraid','fbclid','msclkid','ttclid']){
+            const value=params.get(name)
+            if(value && /^[A-Za-z0-9._-]{1,191}$/.test(value)){
+              body.click={name,value,consent:true}
+              break
+            }
+          }
+        }
         // The site supplies IDs after consent. Niwa never reads analytics or advertising cookies.
         const {ga4,meta}=options.measurement,targets={}
         if(ga4?.consent===true && typeof ga4.clientId==='string' && /^[1-9]\d{0,19}\.[1-9]\d{0,19}$/.test(ga4.clientId))
@@ -158,6 +168,7 @@ export function createNiwa(options,visible=()=>true) {
       }
       if (productEvent) body.productId = productId
       if (type === 'add_to_cart') body.quantity = quantity
+      if (type === 'scroll_depth') body.depth = quantity
       return request('/events',body).catch(() => undefined)
     },
     visit: ({ref, productId, consent}) => {
@@ -200,7 +211,7 @@ export function createNiwa(options,visible=()=>true) {
         throw new TypeError('Use an integer service price in minor units')
       const result = await request('/book', {productId, slot, email, memberId, name, phone, answers, requestId, visitId, expectedTotal,
         ...(whatsAppConfirmation===true&&{whatsAppConfirmation:true,bookingLocale}),
-        ...link,leadFormSession:forLeadForm === true ? session : undefined,...(bookingUpdates===true && {bookingUpdates:true}),
+        ...link,...(forLeadForm===true?{leadFormSession:session}:!link&&{bookingSession:session}),...(bookingUpdates===true && {bookingUpdates:true}),
         ...(meetConsent===true && {meetConsent:true})})
       if (typeof result?.id !== 'string' || !result.id || !['confirmed','cancelled','expired','pending_payment'].includes(result.status))
         throw new Error('Unknown booking status')

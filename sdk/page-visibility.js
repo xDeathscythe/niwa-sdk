@@ -1,3 +1,5 @@
+import {watchRoutes} from './page-traffic.js'
+
 // Only the current pathname participates. No query, fragment or page address leaves the browser.
 export function literalPath(path){
   try{return decodeURIComponent(path).normalize('NFC')}
@@ -71,8 +73,7 @@ export function watchVisibility(host,config,signal,change){
     })
     return settled
   }
-  window.navigation?.addEventListener('currententrychange',update,{signal})
-  window.addEventListener('popstate',update,{signal})
+  watchRoutes(update,signal)
   window.addEventListener('pageshow',update,{signal})
   if(config.blog){
     const marker=new MutationObserver(update)

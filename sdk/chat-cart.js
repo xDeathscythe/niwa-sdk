@@ -1,4 +1,5 @@
 import {priceLabel} from './api.js'
+import {canBackorder} from './availability.js'
 import {offerName} from './offers.js'
 import {el} from './chat-panel.js'
 import {deliveryControl} from './delivery.js'
@@ -11,7 +12,7 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
   const products=()=>workspace.catalog.products
   const isNative=p=>!p.source || p.source==='native'
   // An imported offer reports only whether it is available. Its own site counts the stock.
-  const most=p=>p.stock<1?0:isNative(p)?p.stock:999
+  const most=p=>canBackorder(p)?999:p.stock<1?0:isNative(p)?p.stock:999
   const items=()=>[...cart.values()].map(({p,quantity})=>({productId:p.id,quantity}))
   const count=()=>[...cart.values()].reduce((sum,line)=>sum+line.quantity,0)
   const shown=()=>!!box?.node.isConnected
@@ -22,13 +23,15 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
   }
   adopt()
   async function read(){
-    const lines=await own.read().catch(()=>{throw Error(t.cartFailed)})
+    replace(await own.read().catch(()=>{throw Error(t.cartFailed)}))
+    changed(count())
+  }
+  function replace(lines){
     cart.clear()
     for(const {productId,quantity} of lines){
       const p=products().find(item=>item.id===productId)
       if(p)cart.set(p.id,{p,quantity})
     }
-    changed(count())
   }
   // The one place that changes the cart. Returns why the store refused, if it did.
   async function put(p,quantity){
@@ -36,14 +39,12 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
     if(added>0 && quantity>most(p))return t.cartChanged
     if(added>0 && cart.size && state.commerce?.formats.some(f=>f.interval && (f.productId===p.id || cart.has(f.productId))))return t.separate
     if(own){
-      await own.set(p,quantity).catch(()=>{throw Error(t.cartFailed+': '+offerName(p))})
-      // The change is done. A cart that cannot be read now shows the last known lines.
-      await read().catch(()=>{if(quantity>0)cart.set(p.id,{p,quantity});else cart.delete(p.id)})
+      replace(await own.set(p,quantity).catch(()=>{throw Error(t.cartFailed+': '+offerName(p))}))
     }else if(quantity>0)cart.set(p.id,{p,quantity})
     else cart.delete(p.id)
     if(added>0)track('add_to_cart',p.id,added)
     state.requestId=undefined
-    if(api.savedCartActive && !unresolved)sync()
+    if(!own && api.savedCartActive && !unresolved)sync()
     changed(count(),added>0)
   }
   function sync(){
@@ -71,7 +72,7 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
       adopt()
       for(const line of cart.values()){
         const p=products().find(item=>item.id===line.p.id && item.kind==='product' && isNative(item))
-        line.p=p||{...line.p,stock:0}
+        line.p=p||{...line.p,stock:0,backorders:'no'}
       }
       state.requestId=undefined
       draw(notice,false)
@@ -130,7 +131,8 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
         line.append(image)
       }else line.style.gridTemplateColumns='0 1fr auto'
       if(!line.firstChild)line.append(el('span'))
-      line.append(el('strong',offerName(p)),el('span',quantity<=most(p)?priceLabel({...p,price:p.price*quantity},locale):t.out),steps)
+      const delayed=p.backorders==='notify' && quantity>p.stock?' · '+t.backorder+' × '+(quantity-p.stock):''
+      line.append(el('strong',offerName(p)+delayed),el('span',quantity<=most(p)?priceLabel({...p,price:p.price*quantity},locale):t.out),steps)
       card.append(line)
     }
     if(own){
@@ -170,7 +172,7 @@ export function chatCart({api,own,t,locale,base,store,panels,run,button,workspac
       const next=new Map()
       for(const {productId,quantity} of saved.items){
         const p=products().find(item=>item.id===productId)
-        if(!p || p.kind!=='product' || !isNative(p) || !Number.isSafeInteger(quantity) || quantity<1 || quantity>p.stock || next.has(productId))throw Error()
+        if(!p || p.kind!=='product' || !isNative(p) || !Number.isSafeInteger(quantity) || quantity<1 || quantity>most(p) || next.has(productId))throw Error()
         next.set(productId,{p,quantity})
       }
       if(!alive())return

@@ -1,4 +1,5 @@
 import {priceLabel} from './api.js'
+import {orderable} from './availability.js'
 import {languageTag} from './language-tag.js'
 
 // A host page passes its own words. English is enough for the few that forget one.
@@ -104,7 +105,7 @@ export function offerCard(offers,{base,locale:tag,selectedId,copy=words,formats,
     if (item.variant) {
       const quantity = !imported && item.stock > 0 ? new Intl.NumberFormat(locale).format(item.stock) : ''
       const sku = item.variant.sku ? 'SKU ' + item.variant.sku : ''
-      facts.textContent = [amount.textContent,item.stock > 0 ? copy.available : copy.out,quantity,sku].filter(Boolean).join(' · ')
+      facts.textContent = [amount.textContent,item.stock > 0 ? copy.available : orderable(item) ? copy.backorder : copy.out,quantity,sku].filter(Boolean).join(' · ')
       amount.hidden = true
       if (href && !imported) {
         link.textContent = item.title
@@ -118,7 +119,7 @@ export function offerCard(offers,{base,locale:tag,selectedId,copy=words,formats,
         link.textContent = copy.details
         row.append(link)
       }
-    } else if (item.kind === 'product' && item.stock < 1) {
+    } else if (item.kind === 'product' && !orderable(item)) {
       if (!item.variant) row.append(document.createTextNode(copy.out))
     } else if (onView || item.kind === 'service' || onAdd) {
       const service = item.kind === 'service'

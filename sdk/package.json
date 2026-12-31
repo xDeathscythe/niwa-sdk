@@ -1,6 +1,6 @@
 {
   "name": "niwa-ai",
-  "version": "0.1.100",
+  "version": "0.1.102",
   "type": "module",
   "description": "Add AI chat, a product catalog, checkout and appointment booking to a website. React component, script tag and typed API for the hosted Niwa service.",
   "keywords": [

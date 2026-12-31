@@ -177,11 +177,13 @@ External conversion reporting is optional. Pass `measurement.ga4` as `{consent:t
 
 Activity tracking defaults to off. Pass `analyticsConsent: true` only after the shopper grants analytics permission. In React use `analyticsConsent={permissionGranted}`. In the classic embed add `data-analytics-consent="true"` only after consent. Referral and contact permission are independent. To stop tracking, unmount the widget and mount it again without the option, or change the React prop. This creates a fresh session.
 
-With permission the widget records a page view when it mounts, panel opens, product views and quantities added to the cart. Events use a random session ID and a separate event ID. They can include the pathname and the campaign labels `utm_source`, `utm_medium` and `utm_campaign`. Only use nonpersonal labels and paths. The client omits cookies, URL queries, fragments and email-like values. It can attach the same session ID to a referral, contact, booking or checkout request. An analytics error does not stop a purchase.
+With permission the widget tracks page views, including changes to the pathname in a single-page app. Before chat starts, the same tab can reuse the visit ID for 30 minutes between loads. The widget records a 10-second visit and a scroll past halfway once per page. For the 20-second article signal, mark the document with `data-niwa-page-type="article"` or use BlogPosting structured markup on the article.
+
+Events include a random session ID and a separate event ID. The widget reads the public pathname and the campaign labels `utm_source`, `utm_medium`, `utm_campaign`, `utm_term` and `utm_content`. Use only nonpersonal labels and paths. For ad attribution, set `measurement.clickIds` to `{consent:true}` or add `data-click-id-consent="true"` only with separate permission. Page views may then include one supported ad click ID. The widget does not send cookies, full query strings or fragments.
 
 ### Shopper actions
 
-- The widget prompts before sending a `niwa_ref` referral. Set `consent={false}` to disable it. Supply `true` only if the shopper already agreed. The visit ID and cart live in the mounted widget and reset on a page reload. Contact permission requires its own checkbox.
+- The widget prompts before sending a `niwa_ref` referral. Set `consent={false}` to disable it. Supply `true` only if the shopper already agreed. Contact permission requires its own checkbox.
 - Display live product details with `api.product(id)`. Native stock is checked by the server. Imported offers link to the merchant. The server calculates amounts in minor currency units. Never collect card data in a widget or chat.
 - A cart leads to the server's checkout review. The catalog exposes `delivery.pickup` and `delivery.zones`. Use `{method:'pickup'}` or `{method:'ship',country:'DE'}` for a supported country. The SDK needs no name or street address to quote shipping. Amounts are in minor units. The store sets shipping and the tax rate on goods.
 - For a client supporting remote MCP, merge the shopping server configuration printed by the installer into its settings. Keep seller credentials out of the shopping client.

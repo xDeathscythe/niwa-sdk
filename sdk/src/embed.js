@@ -15,6 +15,7 @@ if (script?.dataset.store) {
   const {store, locale, product, analyticsConsent, target} = script.dataset
   const start = () => {
     window.Niwa.widget = mountNiwa({base:new URL(script.src).origin, store, locale, product, target, analyticsConsent:analyticsConsent === 'true',
+      measurement:script.dataset.clickIdConsent==='true'?{clickIds:{consent:true}}:undefined,
       sessionStorage:script.dataset.sessionStorage!=='false'})
   }
   if (document.body && (!target || document.readyState!=='loading')) start()

@@ -22,25 +22,38 @@ const within=(ms,work)=>{
   return Promise.race([Promise.resolve().then(work),new Promise((_,fail)=>{timer=setTimeout(fail,ms,new Error('The cart did not answer'))})])
     .finally(()=>clearTimeout(timer))
 }
+// The store holds the contact and its reminder grant. A failed reminder must never repeat a cart write.
+async function syncRecovery(recovery,items){
+  if(!recovery)return
+  try{
+    if(await within(3000,()=>recovery.hasConsent())!==true)return
+    await within(5000,()=>recovery.sync(items.map(({productId,quantity})=>({productId,quantity}))))
+  }catch{console.warn('The connected store could not update cart reminders.')}
+}
 /** The site's own cart behind four calls. Every change is read back, so Niwa shows what the site really holds. */
 export function siteCart(adapter){
   if(!adapter)return
   for(const name of ['add','update','remove','read'])
     if(typeof adapter[name]!=='function')throw new TypeError('The cart needs add, update, remove and read functions')
-  const read=async()=>lines(await within(5000,()=>adapter.read()))
-  const find=async product=>(await read()).find(item=>item.productId===product.id)
+  const read=async()=>{
+    const raw=await within(5000,()=>adapter.read())
+    const valid=lines(raw)
+    if(!Array.isArray(raw)||valid.length!==raw.length)throw Error('Cart unavailable')
+    return valid
+  }
   return {
     read,
     async set(product,quantity){
-      const line=await find(product)
-      if(quantity===(line?.quantity??0))return
-      try{
-        await within(15000,()=>!line?adapter.add(product,quantity):quantity?adapter.update(line,quantity):adapter.remove(line))
-      }catch(error){
-        // A site can save the change and still report an error. Its cart decides.
-        const now=await find(product).catch(()=>{throw error})
-        if((now?.quantity??0)!==quantity)throw error
-      }
+      const before=await read()
+      const line=before.find(item=>item.productId===product.id)
+      if(quantity===(line?.quantity??0))return before
+      // A site can save the change and report an error, or resolve without saving.
+      await within(15000,()=>!line?adapter.add(product,quantity):quantity?adapter.update(line,quantity):adapter.remove(line)).catch(()=>{})
+      const after=await read()
+      const now=after.find(item=>item.productId===product.id)
+      if((now?.quantity??0)!==quantity)throw Error('Cart change unconfirmed')
+      await syncRecovery(adapter.recovery,after)
+      return after
     },
     checkout:typeof adapter.checkout==='function'?()=>adapter.checkout():undefined
   }

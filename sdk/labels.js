@@ -1,5 +1,6 @@
 export const labels = {
   "en": {
+    "backorder": "Ships after restock",
     "confirmWhatsApp": "Send my booking confirmation on WhatsApp",
     "pay": "Continue to payment",
     "free": "Free",
@@ -125,6 +126,7 @@ export const labels = {
     "slotUnavailable": "That time is unavailable. Choose another time."
   },
   "sr": {
+    "backorder": "Isporuka po nabavci",
     "confirmWhatsApp": "Potvrdi preko WhatsApp-a",
     "pay": "Nastavi na plaćanje",
     "free": "Besplatno",
@@ -250,6 +252,7 @@ export const labels = {
     "slotUnavailable": "Taj termin nije dostupan. Izaberi drugi termin."
   },
   "hr": {
+    "backorder": "Isporuka nakon nabave",
     "confirmWhatsApp": "Potvrdi putem WhatsAppa",
     "pay": "Nastavi na plaćanje",
     "free": "Besplatno",
@@ -375,6 +378,7 @@ export const labels = {
     "slotUnavailable": "Taj termin nije dostupan. Odaberi drugi termin."
   },
   "bs": {
+    "backorder": "Isporuka po nabavci",
     "confirmWhatsApp": "Potvrdi putem WhatsAppa",
     "pay": "Nastavi na plaćanje",
     "free": "Besplatno",
@@ -500,6 +504,7 @@ export const labels = {
     "slotUnavailable": "Taj termin nije dostupan. Izaberi drugi termin."
   },
   "mk": {
+    "backorder": "Испорака по набавка",
     "confirmWhatsApp": "Потврди на WhatsApp",
     "pay": "Продолжи кон плаќање",
     "free": "Бесплатно",
@@ -625,6 +630,7 @@ export const labels = {
     "slotUnavailable": "Тој термин не е достапен. Избери друг термин."
   },
   "sl": {
+    "backorder": "Odprema po dobavi",
     "confirmWhatsApp": "Potrdi prek WhatsAppa",
     "pay": "Nadaljuj na plačilo",
     "free": "Brezplačno",
@@ -750,6 +756,7 @@ export const labels = {
     "slotUnavailable": "Ta termin ni na voljo. Izberi drugega."
   },
   "de": {
+    "backorder": "Versand nach Wareneingang",
     "confirmWhatsApp": "Über WhatsApp bestätigen",
     "pay": "Weiter zur Zahlung",
     "free": "Kostenlos",
@@ -875,6 +882,7 @@ export const labels = {
     "slotUnavailable": "Dieser Termin ist nicht verfügbar. Wähle einen anderen Termin."
   },
   "fr": {
+    "backorder": "Expédition après réapprovisionnement",
     "confirmWhatsApp": "Confirmer sur WhatsApp",
     "pay": "Passer au paiement",
     "free": "Gratuit",
@@ -1000,6 +1008,7 @@ export const labels = {
     "slotUnavailable": "Ce créneau est indisponible. Choisissez un autre horaire."
   },
   "es": {
+    "backorder": "Envío al reponer existencias",
     "confirmWhatsApp": "Confirmar por WhatsApp",
     "pay": "Continuar al pago",
     "free": "Gratis",
@@ -1125,6 +1134,7 @@ export const labels = {
     "slotUnavailable": "Ese horario no está disponible. Elige otro."
   },
   "pt": {
+    "backorder": "Envio após reposição",
     "confirmWhatsApp": "Confirmar pelo WhatsApp",
     "pay": "Continuar para o pagamento",
     "free": "Grátis",
@@ -1250,6 +1260,7 @@ export const labels = {
     "slotUnavailable": "Esse horário não está disponível. Escolha outro."
   },
   "it": {
+    "backorder": "Spedizione dopo il riassortimento",
     "confirmWhatsApp": "Conferma su WhatsApp",
     "pay": "Vai al pagamento",
     "free": "Gratis",
@@ -1375,6 +1386,7 @@ export const labels = {
     "slotUnavailable": "Questo orario non è disponibile. Scegline un altro."
   },
   "ro": {
+    "backorder": "Expediere după reaprovizionare",
     "confirmWhatsApp": "Confirmă pe WhatsApp",
     "pay": "Continuă la plată",
     "free": "Gratuit",
@@ -1500,6 +1512,7 @@ export const labels = {
     "slotUnavailable": "Această oră nu este disponibilă. Alege altă oră."
   },
   "pl": {
+    "backorder": "Wysyłka po uzupełnieniu zapasów",
     "confirmWhatsApp": "Potwierdzaj przez WhatsApp",
     "pay": "Przejdź do płatności",
     "free": "Bezpłatnie",
@@ -1625,6 +1638,7 @@ export const labels = {
     "slotUnavailable": "Ten termin jest niedostępny. Wybierz inny."
   },
   "hu": {
+    "backorder": "Szállítás a készlet feltöltése után",
     "confirmWhatsApp": "Visszaigazolás WhatsAppon",
     "pay": "Tovább a fizetéshez",
     "free": "Ingyenes",
@@ -1750,6 +1764,7 @@ export const labels = {
     "slotUnavailable": "Ez az időpont nem elérhető. Válassz másikat."
   },
   "ru": {
+    "backorder": "Отправим после поступления",
     "confirmWhatsApp": "Подтверждать в WhatsApp",
     "pay": "Перейти к оплате",
     "free": "Бесплатно",
@@ -1875,6 +1890,7 @@ export const labels = {
     "slotUnavailable": "Это время недоступно. Выберите другое время."
   },
   "zh": {
+    "backorder": "补货后发货",
     "confirmWhatsApp": "通过 WhatsApp 确认",
     "pay": "去付款",
     "free": "免费",

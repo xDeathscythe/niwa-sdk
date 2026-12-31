@@ -1,4 +1,5 @@
 import {labels} from './labels.js'
+import {orderable} from './availability.js'
 import {frontend,scheduler as calendarStyle} from './native-visitor-assets.js'
 import {startVisitor} from './native-visitor-scope.js'
 import {nativeCards,nativeProduct,bindNativeCards} from './native-cards.js'
@@ -220,7 +221,7 @@ export function startChat(context){
       return options.onBook(...(agency.bookingService?[agency.bookingService]:[]))
     }
     if(!shop){
-      if(calendar?.open && !overlay)return calendar.open()
+      if(calendar?.open && !overlay)return calendar.open({teamMemberId:service?.memberId})
       if(!overlay)native.MorphController.close()
       if(calendar?.openOverlay)return calendar.openOverlay()
       return options.onBook?.()
@@ -246,7 +247,7 @@ export function startChat(context){
       data:{widget:{agency:{bookingService:offer.id,bookingLabel:t.book}}},
       workspace:{api:workspace.api,shop,action(){},get visit(){return workspace.visit},proposal:offer.id===workspace.landing && !proposed?workspace.proposal:undefined}}))
     if(offer.id===workspace.landing)proposed=true
-    void calendars.get(offer.id).open().catch(()=>{})
+    void calendars.get(offer.id).open({teamMemberId:service?.memberId}).catch(()=>{})
   }
 
   function contact(){
@@ -336,10 +337,10 @@ export function startChat(context){
    */
   async function act(actions=[]){
     const lines=[],choices=[],later=[]
-    let booking
-    async function one({type,offer,productId,quantity,url,title,product,email}){
+    let booking,failed=false
+    async function one({type,offer,productId,quantity,url,title,product,email,memberId}){
       const known=offer??workspace.catalog.products.find(p=>p.id===productId)
-      if(type==='booking')booking=offer??true
+      if(type==='booking')booking=offer?{id:offer.id,memberId}:true
       else if(type==='notify')later.push(()=>cards.show('request',productRequest({el,api:workspace.api,t,product,email})))
       else if(type==='page'){
         const href=sitePage(url)
@@ -347,11 +348,19 @@ export function startChat(context){
         choices.push([title,'page_link:'+href],[t.stay,'sdk-stay'])
         lines.push(t.opening+' '+title+'…')
         stopPage=openPage(href,{signal,before:()=>keep()})
-      }else if(!known)return
+      }else if(type!=='add' && type!=='set')return
+      else if(!known||(!shop && !own))throw Error(t.cartFailed)
       else if(shop){
-        if(type==='add')later.push(()=>change(known,held=>held+quantity,t.added))
-        else if(type==='set' && cart.held(productId))later.push(()=>change(known,()=>quantity,quantity?t.cartUpdated:t.removed))
-      }else if(own && (type==='add'||type==='set')){
+        if(own)await cart.read()
+        const total=type==='add'?cart.quantity(productId)+quantity:quantity
+        const refused=await cart.put(known,total)
+        if(refused){
+          failed=true
+          lines.push(refused+': '+offerName(known))
+          return
+        }
+        later.push(()=>receipt(type==='add'?t.added:total?t.cartUpdated:t.removed,known,total))
+      }else{
         const held=(await own.read()).find(line=>line.productId===productId)?.quantity??0
         const next=type==='add'?held+quantity:quantity
         await own.set(known,next)
@@ -365,15 +374,16 @@ export function startChat(context){
         if(p)lines.push(offerName(p)+' × '+line.quantity)
       }
     }
-    // The cart opens after every change of the same answer.
-    const views=actions.filter(({type})=>type==='cart'||type==='checkout')
-    for(const action of [...actions.filter(item=>!views.includes(item)),...views]){
+    // Verify requested quantities before offering payment or leaving the page.
+    const writes=actions.filter(({type})=>type==='add'||type==='set')
+    for(const action of [...writes,...actions.filter(item=>!writes.includes(item))]){
+      if(failed && ['page','cart','checkout'].includes(action.type))continue
       const named=action.offer??workspace.catalog.products.find(p=>p.id===action.productId)
-      try{await (views.includes(action)?show:one)(action)}
-      catch{lines.push(t.cartFailed+(named?': '+offerName(named):''))}
+      try{await (action.type==='cart'||action.type==='checkout'?show:one)(action)}
+      catch{failed=true;lines.push(t.cartFailed+(named?': '+offerName(named):''))}
     }
-    if(!shop && own?.checkout && actions.some(a=>['add','cart','checkout'].includes(a.type)))choices.push([t.checkout,'sdk-checkout'])
-    return {booking,lines,choices,later}
+    if(!failed && !shop && own?.checkout && actions.some(a=>['add','cart','checkout'].includes(a.type)))choices.push([t.checkout,'sdk-checkout'])
+    return {booking,lines,choices,later,failed}
   }
   function keep(again=false){
     if(!native || !workspace || checking || restoring || options.sessionStorage===false)return
@@ -443,8 +453,8 @@ export function startChat(context){
     if(result.human)return Response.json({success:true,data:{handover:true}})
     if(result.paused)return Response.json({success:true,data:result.reply?{message:result.reply}:{handover:true}})
     const steps=workspace?await act(result.actions):{lines:[],choices:[],later:[]}
-    const sent={message:[result.reply,...steps.lines].join('\n\n'),products:result.site?nativeCards(result.products):answerCards(result.products),
-      scheduler_trigger:!shop && (result.booking===true || !!steps.booking)}
+    const sent={message:(steps.failed?steps.lines:[result.reply,...steps.lines]).join('\n\n'),products:result.site?nativeCards(result.products):answerCards(result.products),
+      scheduler_trigger:!shop && (result.booking===true || !!steps.booking),scheduler_team_member_id:steps.booking?.memberId}
     if(shop && steps.booking)steps.later.push(()=>book(steps.booking===true?undefined:steps.booking))
     if(shop && result.source?.text)steps.later.unshift(()=>source(result.source))
     if(steps.choices.length)Object.assign(sent,{products:[],suggestions:steps.choices.map(c=>c[0]),suggestions_codes:steps.choices.map(c=>c[1])})
@@ -590,7 +600,7 @@ export function startChat(context){
     event.preventDefault()
     event.stopPropagation()
     if(first.kind==='service')return void run(()=>book(first))
-    if(exact.stock<1)return cards.show('note',el('p',t.out))
+    if(!orderable(exact))return cards.show('note',el('p',t.out))
     closeProduct()
     voice?.stop()
     void run(()=>change(exact,held=>held+1,t.added))
@@ -610,10 +620,11 @@ export function startChat(context){
         if(result.text?.trim())say(result.text,'user')
         if(result.human)return live?.sent(true)
         if(result.products?.length)grid(result.products)
-        if(result.reply)say(result.reply)
         if(result.actions?.length){
-          const {lines,choices,later,booking}=await act(result.actions)
+          const {lines,choices,later,booking,failed}=await act(result.actions)
           if(!active())return
+          if(failed){result.reply='';result.audio=''}
+          if(result.reply)say(result.reply)
           if(lines.length)say(lines.join('\n\n'))
           if(choices.length)native.MessageRenderer.renderSuggestions(choices.map(c=>c[0]),choices.map(c=>c[1]),true)
           for(const work of later){
@@ -622,8 +633,8 @@ export function startChat(context){
           }
           if(!active())return
           if(booking)return run(()=>book(booking===true?undefined:booking))
-          if(result.actions.some(a=>['cart','checkout','notify'].includes(a.type)))voice.stop()
-        }
+          if(!failed && result.actions.some(a=>['cart','checkout','notify'].includes(a.type)))voice.stop()
+        }else if(result.reply)say(result.reply)
         if(result.leadForm)return leadForm?.open(false)
         // Keep mute and hang-up reachable after every question, receipt or set of cards.
         const controls=cards.get('voice')

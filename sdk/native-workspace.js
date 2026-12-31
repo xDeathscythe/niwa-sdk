@@ -4,6 +4,7 @@ import {captureCheck,conversionCheck,installing,reportCheck} from './check.js'
 import {discoveryLink,discoveryURL} from './discovery.js'
 import {mountSiteContent} from './site-content.js'
 import {dropVisit,takeVisit} from './visitor-actions.js'
+import {trafficSession,watchRoutes,engagement} from './page-traffic.js'
 
 // The host supplies the trusted workspace origin. The public agency response cannot redirect chat.
 // `shop` is a site that installed the chat for its whole catalog. Without it the page offers one appointment service.
@@ -19,12 +20,13 @@ export function workspaceVisitor(options,signal,host,hide,end) {
   const checking=installing(store)
   const nonce=conversionCheck(store)
   const permitted=!checking && navigator.doNotTrack!=='1' && !navigator.globalPrivacyControl
-  const analyticsConsent=(shop?!checking:permitted) && options.analyticsConsent===true
+  const analyticsConsent=permitted && options.analyticsConsent===true
   const visitKey=new URL(base).origin+'/'+store
   if(!checking && options.sessionStorage===false)dropVisit(visitKey)
   const resumed=!checking && options.sessionStorage!==false?takeVisit(visitKey):undefined
   // After consent is withdrawn nothing may join new messages to the measured session. The visitor still sees the conversation.
-  const session=resumed?.measured && !analyticsConsent?undefined:resumed?.session
+  const prior=resumed?.measured && !analyticsConsent?undefined:resumed?.session
+  const session=checking?undefined:trafficSession(visitKey,analyticsConsent && options.sessionStorage!==false,prior)
   const api=createNiwa({...target,preview:!!nonce,analyticsConsent:analyticsConsent||undefined,measurement:options.measurement,session},
     ()=>host.isConnected && !host.hidden)
   const discovery=discoveryLink(target),content=mountSiteContent(target)
@@ -125,6 +127,12 @@ export function workspaceVisitor(options,signal,host,hide,end) {
     },{signal})
     discovery(workspace.store)
     let path=location.pathname
+    const restart=engagement(analyticsConsent && api.track,signal)
+    const viewed=()=>{
+      if(signal.aborted || !analyticsConsent || host.hidden)return
+      api.track('page_view')
+      restart()
+    }
     changed=()=>{
       const moved=path!==location.pathname
       if(!moved && !workspace.widget?.visibility)return
@@ -132,18 +140,19 @@ export function workspaceVisitor(options,signal,host,hide,end) {
       for(const notify of pages)notify()
       if(!moved)return
       if(experiments()){
-        const current=()=>!signal.aborted && quiet() && path===location.pathname
-        void api.enterPage(workspace,current).then(sent=>{if(!sent && current())api.track('page_view')})
-      }else if(analyticsConsent && !shop)api.track('page_view')
+        const target=path
+        const current=()=>!signal.aborted && target===location.pathname
+        void api.enterPage(workspace,()=>current() && quiet()).then(sent=>{if(!sent && current())viewed()})
+      }else viewed()
     }
     if(!workspace.widget?.visibility && (analyticsConsent || pages.size)){
-      window.navigation?.addEventListener('currententrychange',changed,{signal})
-      window.addEventListener('popstate',changed,{signal})
+      watchRoutes(changed,signal)
     }
     if(!analyticsConsent)return
+    const first=path
     void content.test(api.slotTests).then(()=>{
-      if(signal.aborted)return
-      api.track('page_view')
+      if(signal.aborted || first!==path)return
+      viewed()
       if(given && landing===given && workspace.products.some(p=>p.id===landing))api.track('product_view',landing)
     })
     window.addEventListener('niwa:morph:open',event=>{

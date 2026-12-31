@@ -33,7 +33,7 @@ async function fixture(t,widget,questions=[]) {
     }
     const routes={
       studio:{store:{name:'Studio'},widget,products:[service]}, chat:{reply:'Hello',products:[],leadForm:true},
-      'lead-start':step(0), slots:{slots:[slot]},book:{id:'confirmed-id',status:'confirmed'}
+      'lead-start':step(0), slots:{slots:[slot],members:[{id:'a',name:'Ada'},{id:'b',name:'Bella'}]},book:{id:'confirmed-id',status:'confirmed'}
     }
     return route.fulfill({json:routes[action]||{}})
   })
@@ -92,18 +92,22 @@ test('form waits for consent, preserves validation state, and forwards opaque ch
 
 test('the agent can offer a form and booking requires separate confirmation before submitting the ID',async t=>{
   const {page,button,form,start,requests}=await fixture(t,{leadForm:{...leadForm,trigger:'ai_only',mode:'chat'}},
-    [{id:'appointment',type:'appointment',required:1,label:'Workshop',appointment:{service_ids:['legacy']}}])
+    [{id:'appointment',type:'appointment',required:1,label:'Workshop',appointment:{service_ids:['class'],team_member_ids:['b']}}])
   await openChat(page)
   await send(page,'Merhaba')
   await start()
+  const slots=page.waitForRequest(req=>new URL(req.url()).pathname.endsWith('/slots'))
   await form.getByRole('combobox',{name:'Service'}).selectOption('class')
+  assert.equal(new URL((await slots).url()).searchParams.get('memberId'),'b')
   await form.getByRole('combobox',{name:'Choose a time'}).selectOption(slot)
+  assert.deepEqual(await form.locator('select').nth(1).locator('option').allTextContents(),['Bella'])
   await form.getByPlaceholder('Email address').fill('buyer@example.org')
   assert.equal(requests.length,2)
   await button('Confirm booking')
   await form.getByText(leadForm.completion_text).waitFor()
   assert.deepEqual(requests.map(r=>r.action),['chat','lead-start','book','lead-answer'])
   assert.equal(requests[2].body.leadFormSession,requests[1].body.session)
+  assert.equal(requests[2].body.memberId,'b')
   assert.equal(requests[3].body.answer,'confirmed-id')
 })
 

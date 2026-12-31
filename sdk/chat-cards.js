@@ -1,4 +1,5 @@
 import {priceLabel} from './api.js'
+import {orderable} from './availability.js'
 import {groupOffers} from './offers.js'
 
 const escape=text=>String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -40,7 +41,7 @@ export function shopCards({t,locale,base,siteCart,config,panelRoot,related}){
   }
   function card(group){
     const [first]=group,key=first.variant?.groupId??first.id
-    const state=JSON.stringify(group.map(p=>[p.id,p.price,p.regularPrice,p.saleEndsAt,p.stock]))
+    const state=JSON.stringify(group.map(p=>[p.id,p.price,p.regularPrice,p.saleEndsAt,p.stock,p.backorders]))
     if(revisions.get(key)?.state!==state)revisions.set(key,{state,n:(revisions.get(key)?.n??0)+1})
     const id=key+'~'+revisions.get(key).n
     const names=first.variant?.options.map(o=>o.name)??[]
@@ -50,12 +51,12 @@ export function shopCards({t,locale,base,siteCart,config,panelRoot,related}){
     const result={id,name:first.title,short_desc:first.description||'',image,url:web(first.url,location.href),
       ...(low===high && group.every(p=>p.regularPrice===first.regularPrice)?discount(first):{}),
       price:escape(low===high?cost(first,locale,t):priceLabel({...first,price:low},locale)+' – '+priceLabel({...first,price:high},locale)),
-      in_stock:group.some(p=>p.stock>0),purchasable:first.kind==='product' && !imported(first),hasOptions:names.length>0,
-      meta:group.some(p=>p.stock>0)?'':t.out,
+      in_stock:group.some(orderable),purchasable:first.kind==='product' && !imported(first),hasOptions:names.length>0,
+      meta:group.some(p=>p.stock>0)?'':group.some(orderable)?t.backorder:t.out,
       attributes:names.map((name,i)=>({attribute:'o'+i,label:name,choices:[...new Set(group.map(p=>value(p,name)))].map(v=>({value:v,
-        label:group.some(p=>value(p,name)===v && p.stock>0)?v:v+' · '+t.out}))})),
+        label:group.some(p=>value(p,name)===v && p.stock>0)?v:v+' · '+(group.some(p=>value(p,name)===v && orderable(p))?t.backorder:t.out)}))})),
       variations:group.filter(p=>p.variant).map((p,i)=>({id:i+1,attributes:Object.fromEntries(names.map((name,k)=>['o'+k,value(p,name)])),
-        price:escape(cost(p,locale,t)),...discount(p),image:web(p.image,base)||image,in_stock:p.stock>0}))}
+        price:escape(cost(p,locale,t)),...discount(p),image:web(p.image,base)||image,in_stock:orderable(p)}))}
     cards.set(id,{group,names,value,data:result})
     return result
   }

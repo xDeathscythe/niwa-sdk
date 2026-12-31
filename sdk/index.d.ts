@@ -1,4 +1,5 @@
 export interface MeasurementPermission {
+  clickIds?:{consent:true}
   ga4?:{consent:true;clientId:string}
   meta?:{consent:true;browserId:string}
 }
@@ -14,6 +15,12 @@ export interface SiteCart {
   add(product:Product, quantity:number): unknown
   update(line:SiteCartLine, quantity:number): unknown
   remove(line:SiteCartLine): unknown
+  /** The connected shop owns reminder consent and delivery. Sync runs only after a confirmed change.
+   * Recheck consent on the shop server. An empty list stops reminders. */
+  recovery?: {
+    hasConsent(): boolean | Promise<boolean>
+    sync(items: Array<{productId:string; quantity:number}>): void | Promise<void>
+  }
   /** Opens the site's own checkout when the visitor presses the button. Without it the cart shows no checkout button. */
   checkout?(): unknown
 }
@@ -27,9 +34,10 @@ export interface WidgetOptions extends NiwaOptions {
   locale?: string
   product?: string
   consent?: boolean
-  labels?: Partial<Record<'pay'|'free'|'showMore'|'added'|'cartFailed'|'cartUpdated'|'removed'|'opening'|'stay'|'notify'|'notified'|'required'|'invalidEmail'|'invalidPhone'|'consentRequired'|'choiceRequired'|'invalidNumber'|'bookingMeet'|'bookingReview'|'bookingUpdates'|'coupon'|'applyCode'|'couponError'|'download'|'subscription'|'categories'|'separate'|'source'|'launch'|'close'|'browse'|'cart'|'contact'|'message'|'send'|'loading'|'empty'|'add'|'out'|'details'|'book'|'choose'|'confirm'|'booked'|'holdTime'|'heldUntil'|'paymentHint'|'paymentPending'|'checkPayment'|'holdExpired'|'slotUnavailable'|'bookingCancelled'|'paymentUnknown'|'none'|'checkout'|'email'|'agree'|'saved'|'track'|'yes'|'no'|'failed'|'remove'|'more'|'less'|'handoff'|'waiting'|'human'|'retrying'|'delivery'|'pickup'|'country'|'subtotal'|'shipping'|'tax'|'total'|'retry'|'leadConsent'|'couponConsent'|'skip'|'leadDone'|'continue'|'service'|'select'|'available'|'options'|'view'|'saveCart'|'channel'|'localReminder'|'stopAnyTime'|'reminderConsent'|'cartSaved'|'stopReminders'|'remindersStopped'|'cartRestored'|'cartChanged'|'restoreFailed'|'reminderError'|'discount'|'shippingDiscount'|'voiceLanguage'|'voiceAuto'|'voiceConsent'|'realtimeConsent'|'dictateConsent'|'voiceListening'|'voiceMuted'|'voiceProcessing'|'voiceSpeaking'|'voiceDraftFull'|'voiceCall'|'voiceEnd'|'voiceDictate'|'voiceStop'|'voiceMicFailed'|'voiceConnecting'|'voiceEnded'|'voiceFailed'|'voiceMute'|'voiceUnmute',string>>
+  labels?: Partial<Record<'pay'|'free'|'showMore'|'added'|'cartFailed'|'cartUpdated'|'removed'|'opening'|'stay'|'notify'|'notified'|'required'|'invalidEmail'|'invalidPhone'|'consentRequired'|'choiceRequired'|'invalidNumber'|'bookingMeet'|'bookingReview'|'bookingUpdates'|'coupon'|'applyCode'|'couponError'|'download'|'subscription'|'categories'|'separate'|'source'|'launch'|'close'|'browse'|'cart'|'contact'|'message'|'send'|'loading'|'empty'|'add'|'out'|'details'|'book'|'choose'|'confirm'|'booked'|'holdTime'|'heldUntil'|'paymentHint'|'paymentPending'|'checkPayment'|'holdExpired'|'slotUnavailable'|'bookingCancelled'|'paymentUnknown'|'none'|'checkout'|'email'|'agree'|'saved'|'track'|'yes'|'no'|'failed'|'remove'|'more'|'less'|'handoff'|'waiting'|'human'|'retrying'|'delivery'|'pickup'|'country'|'subtotal'|'shipping'|'tax'|'total'|'retry'|'leadConsent'|'couponConsent'|'skip'|'leadDone'|'continue'|'service'|'select'|'available'|'backorder'|'options'|'view'|'saveCart'|'channel'|'localReminder'|'stopAnyTime'|'reminderConsent'|'cartSaved'|'stopReminders'|'remindersStopped'|'cartRestored'|'cartChanged'|'restoreFailed'|'reminderError'|'discount'|'shippingDiscount'|'voiceLanguage'|'voiceAuto'|'voiceConsent'|'realtimeConsent'|'dictateConsent'|'voiceListening'|'voiceMuted'|'voiceProcessing'|'voiceSpeaking'|'voiceDraftFull'|'voiceCall'|'voiceEnd'|'voiceDictate'|'voiceStop'|'voiceMicFailed'|'voiceConnecting'|'voiceEnded'|'voiceFailed'|'voiceMute'|'voiceUnmute',string>>
 }
 export interface Product {
+  backorders?: 'notify' | 'yes'
   id: string; storeId: string; title: string; description: string; price: number; currency: string
   regularPrice?:number; saleEndsAt?:string; gallery?:string[]
   image: string; imageAlt?: string; url: string; stock: number; kind: 'product' | 'service'; durationMinutes?: number; updatedAt: string; source?: string
@@ -91,7 +99,7 @@ export interface VoiceTurn {
 export type Delivery = {method:'digital'} | {method:'pickup'} | {method:'ship';country:string;postalCode?:string}
 export interface DeliveryPolicy {pickup:boolean;zones:Array<{country:string;shipping:number;taxBps:number;minDays?:number;maxDays?:number;freeFrom?:number;rateBasis?:'weight'|'value';rates?:Array<{from:number;price:number}>}>;automaticTax?:boolean;currencyDisplay?:'symbol'|'code'|'name'}
 export interface Cart {items:Array<{productId:string; quantity:number}>;delivery?:Delivery;coupon?:string}
-export interface Quote {subtotal:number;shipping:number;tax:number;total:number;currency:string;delivery:Delivery;discount?:number;shippingDiscount?:number;interval?:'month'|'year';eta?:{minDays:number;maxDays:number}}
+export interface Quote {subtotal:number;shipping:number;tax:number;total:number;currency:string;delivery:Delivery;discount?:number;shippingDiscount?:number;interval?:'month'|'year';eta?:{minDays:number;maxDays:number};backorders?:Cart['items']}
 export type SaveCart = {testId?:string;items:Cart['items'];locale:string;consent:true;sdp?:string;productId?:string} & ({email:string;phone?:never}|{phone:string;email?:never})
 export interface RestoredCart {items:Cart['items'];changed:boolean;expiresAt:string}
 export interface Commerce {
@@ -118,7 +126,7 @@ export type VisitorAction =
   | {type:'add'|'set'; productId:string; quantity:number; offer?:Product}
   | {type:'cart'} | {type:'checkout'}
   | {type:'page'; url:string; title:string}
-  | {type:'booking'; productId?:string; offer?:Product}
+  | {type:'booking'; productId?:string; memberId?:string; offer?:Product}
   | {type:'notify'; product:string; email?:string}
 export interface ChatReply {reply:string; page?:string; source?:MerchantAnswer; products:Product[]; human?:boolean; waiting?:boolean; paused?:boolean; leadForm?:boolean; actions?:VisitorAction[]
   /** Addresses in the reply that come from the owner's own data. Show any other foreign address as plain text. */
@@ -148,7 +156,8 @@ export interface NiwaApi {
   handoff(after?:number): Promise<Handoff>
   replies(after?:number): Promise<Handoff>
   withdrawMeasurement(): Promise<void>
-  track(type:'page_view'|'chat_open'|'bubble_shown'|'bubble_clicked'|'action_button_clicked'|'exit_shown'|'exit_opened'): Promise<unknown> | undefined
+  track(type:'page_view'|'chat_open'|'bubble_shown'|'bubble_clicked'|'action_button_clicked'|'exit_shown'|'exit_opened'|'engaged_view'|'blog_read'): Promise<unknown> | undefined
+  track(type:'scroll_depth',productId:undefined,depth:number): Promise<unknown> | undefined
   track(type:'product_view'|'recommendation_impression',productId:string): Promise<unknown> | undefined
   track(type:'product_checkout_click'): Promise<unknown> | undefined
   track(type:'add_to_cart',productId:string,quantity:number): Promise<unknown> | undefined
@@ -167,7 +176,7 @@ export interface NiwaApi {
   updateCart(items:Cart['items']): Promise<{saved:boolean}>
   stopCart(): Promise<{saved:false}>
   restoreCart(token:string): Promise<RestoredCart>
-  checkout(input:Transaction & Cart & {expectedTotal?:number}): Promise<{id:string;url:string;status:string;total:number;currency:string}>
+  checkout(input:Transaction & Cart & {expectedTotal?:number}): Promise<{id:string;url:string;status:string;total:number;currency:string;backorders?:Cart['items']}>
 }
 export declare function createNiwa(options:NiwaOptions): NiwaApi
 export declare function mountNiwa(options:WidgetOptions): {ready:Promise<Catalog|undefined>; open(id?:string):Promise<void>; close():void;

@@ -286,14 +286,14 @@ export function mountScheduler({host,base,store,locale,options={},config={},data
     }finally{ submitting=false }
   }
 
-  function open(overlay=false){
+  function open(overlay=false,teamMemberId){
     if(disposed||submitting)return Promise.resolve({cancelled:true})
     active?.destroy()
     if(native.Scheduler!==scheduler){
       native.Scheduler?.destroy?.()
       native.Scheduler=scheduler
     }
-    active=new View({overlay,title:agency.bookingLabel||i18n.schedulerTitle})
+    active=new View({overlay,teamMemberId,title:agency.bookingLabel||i18n.schedulerTitle})
     const opened=active.start()
     if(active.root){
       workspace?.action()
@@ -302,7 +302,7 @@ export function mountScheduler({host,base,store,locale,options={},config={},data
     return opened
   }
   function destroy(){active?.destroy()}
-  const scheduler={activate:()=>open(),openOverlay:()=>open(true),destroy}
+  const scheduler={activate:options=>open(false,options?.teamMemberId),openOverlay:()=>open(true),destroy}
   native.Scheduler=scheduler
   function cleanup(){
     disposed=true

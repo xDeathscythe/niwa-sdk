@@ -54,7 +54,7 @@ function schemaOffers(script,url,rows){
   try{visit(JSON.parse(script),0)}catch{}
 }
 
-export function extractSitePage(html,url){
+export function extractSitePage(html,url,sections){
   const {origin}=new URL(url)
   const path=sitePath(url,origin)
   if(!path)return null
@@ -104,8 +104,20 @@ export function extractSitePage(html,url){
     }
     if(!menu&&!end){
       if(tag==='h1' && !page.h1)page.h1=publicLine(s,220)
-      if(['h1','h2','h3'].includes(tag)||a.role==='heading')add(page.headings,s,220,10)
-      if(['p','li','blockquote','figcaption','dt','dd'].includes(tag))add(page.text,s,400,40)
+      if(['h1','h2','h3'].includes(tag)||a.role==='heading'){
+        add(page.headings,s,220,10)
+        const heading=sections&&publicLine(s,220)
+        if(heading&&sections.length<30)sections.push({heading,body:''})
+      }
+      if(['p','li','blockquote','figcaption','dt','dd'].includes(tag)){
+        add(page.text,s,400,40)
+        const line=sections&&publicLine(s,3000)
+        if(line){
+          if(!sections.length)sections.push({heading:'',body:''})
+          const section=sections.at(-1)
+          if(!section.body.endsWith(line))section.body=(section.body?section.body+'\n\n'+line:line).slice(0,3000)
+        }
+      }
       if(tag==='button'||a.role==='button'||(tag==='a'&&a.href&&sitePath(a.href,url)))add(page.actions,s,100,8)
     }
     return s
@@ -118,6 +130,7 @@ export function extractSitePage(html,url){
     page.title=page.description=''
     page.headings=[];page.text=[];page.actions=[]
     navigation.clear();bodyLinks.clear();declared.length=0
+    if(sections)sections.length=0
     walk(start)
   }
   return {page,...(declared.length&&{declared}),follow:flags.follow,links:flags.follow?[...new Set([...navigation,...bodyLinks])].slice(0,32):[]}

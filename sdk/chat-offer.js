@@ -1,4 +1,5 @@
 import {el} from './chat-panel.js'
+import {canBackorder} from './availability.js'
 import {inlineValidation} from './form-validation.js'
 import {labels} from './native-scheduler-labels.js'
 import {toMinor} from './currency.js'
@@ -52,7 +53,7 @@ export function cartEligible(settings,items,{products,store,commerce}){
   let count=0,total=0
   for(const {productId,quantity} of items){
     const p=products.find(row=>row.id===productId)
-    if(!p || p.source!=='native' || p.kind!=='product' || p.stock<quantity ||
+    if(!p || p.source!=='native' || p.kind!=='product' || p.stock<quantity && !canBackorder(p) ||
         commerce?.formats?.some(f=>f.productId===productId && f.interval))return false
     count+=quantity
     total+=quantity*p.price
